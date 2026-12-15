@@ -219,9 +219,22 @@ function tick() {
   const alive = [...nations.values()].filter(n => n.alive);
   if ((alive.length === 1 && nations.size > 1) || now >= matchEndsAt) finishMatch();
 }
+function resetMatch() {
+  for (const nd of nodes) {
+    nd.owner = 0; nd.capitalOf = 0;
+    nd.troops = 12 + Math.floor(hash2(nd.gx, nd.gy, 37) * 16);
+  }
+  nations.clear();
+  armies = []; events = []; winner = null;
+  for (let t = 1; t <= DEMO_TABLES; t++) { const n = ensureNation(t); n.bot = true; }
+  for (const pl of players.values()) if (pl.table) ensureNation(pl.table);
+  phase = 'playing';
+  matchEndsAt = Date.now() + MATCH_SEC * 1000 / GAME_SPEED;
+}
 function finishMatch() {
   if (phase === 'finished') return;
   phase = 'finished';
+  setTimeout(() => { if (phase === 'finished') resetMatch(); }, 25000 / GAME_SPEED);
   const rank = ranking();
   winner = rank[0] || null;
   const payload = { t: 'finished', winner, ranking: rank.slice(0, 10), topPlayers: topPlayers() };
