@@ -1,30 +1,38 @@
-# Mosaic Rush — Đoàn Xe Ánh Sáng 🚗🧩
+# Một Nghìn Ngọn Lửa 🔥🦅
 
 Game sự kiện **nguyên bản** cho YEP 2026 của FPT Retail, thiết kế cho **500–1.000 người chơi cùng lúc** trên điện thoại, không cần cài app.
 
-> Concept lấy cảm hứng từ cơ chế "lái xe — gắp mảnh — trả lời — ghép tranh", nhưng tên gọi, hình ảnh, luật chi tiết, hệ thống phòng ban và màn hình sân khấu đều được sáng tạo riêng cho sự kiện này. Không sao chép tên, asset hay giao diện của bất kỳ game nào khác.
+Mỗi người giữ **một ngọn lửa** trên điện thoại của mình. Trên màn hình sân khấu, ngọn lửa của tất cả mọi người xếp thành hình **phượng hoàng lửa đang bay lên** — lửa của từng người càng sáng, phượng hoàng càng rực rỡ. Không ai đứng ngoài: chính bạn là một chấm sáng trong bức tranh sống đó.
 
-![Màn hình người chơi trên điện thoại](docs/img/gameplay-phone.png)
+![Màn hình người chơi](docs/img/gameplay-phone.png)
 ![Màn hình sân khấu](docs/img/stage.png)
 
-## Cách chơi
+## Cách chơi (ván 8 phút, 4 giai đoạn)
 
-1. Quét QR trên màn hình sân khấu → nhập **tên + phòng ban** → chọn màu xe.
-2. Mỗi người là **một chiếc xe** trong thành phố đêm. Lái bằng cần lái cảm ứng (điện thoại) hoặc WASD/mũi tên (máy tính).
-3. Chạm vào **mảnh sáng** ✨ để nhận câu hỏi thuộc 1 trong 4 nhóm: 🛍 Bán lẻ · 🤝 Đồng đội · 🧩 Logic · 🎉 YEP.
-4. Trả lời **đúng** → +1 mảnh, mảnh bay lên **bức tranh chung** hiển thị trên màn hình sân khấu. Trả lời sai → chờ 3 giây mới gắp tiếp.
-5. Khi bức tranh hoàn thành: **ai góp nhiều mảnh nhất thắng**, đồng thời trao giải **phòng ban góp nhiều nhất**.
+| Giai đoạn | Diễn biến |
+|---|---|
+| 🔥 Nhóm lửa | Lửa tắt dần chậm, làm quen nhịp quạt lửa |
+| 🌬 Gió nổi lên | Gió thổi từng đợt — không che gió là lửa tụt nhanh |
+| ✨ Mưa tia lửa | Tia lửa rơi xuống màn hình, chạm kịp để hứng |
+| 🦅 Phượng hoàng trỗi dậy | Lửa tắt nhanh nhất nhưng **điểm ×2** — đoạn về đích |
 
-Vì sao tranh tự co giãn? 1.000 người trả lời đúng rất nhanh — tranh cố định 1.000 mảnh sẽ xong trong chưa đầy 1 phút. Nên khi MC bấm bắt đầu, server tự chốt kích thước tranh theo số người đang online: **~10 mảnh/người** (500 người → ~5.000 mảnh, 1.000 người → ~10.000 mảnh), để ván kéo dài **10–14 phút** và ai cũng góp được khoảng 10 mảnh vào bức tranh cuối.
+Bốn thao tác duy nhất, học trong 10 giây:
+
+1. **🔥 Quạt lửa** — kim quét qua thanh nhịp, bấm đúng **vùng vàng** để lửa bùng lên (+3 điểm nếu hoàn hảo). Bấm bừa lệch nhịp thì lửa còn yếu đi.
+2. **🛡 Che gió** — giữ nút khi có gió thổi. Che hoài khi không gió thì lửa ngợp, tắt dần.
+3. **✨ Hứng tia lửa** — tia lửa xuất hiện ngẫu nhiên trên màn hình, chạm trong 2,6 giây được +5 điểm và lửa mạnh lên.
+4. **💞 Truyền lửa** — khi lửa của bạn đủ mạnh, truyền cho đồng đội cùng phòng ban sắp tắt nhất (+8 điểm). Đây là cách ghi điểm cao nhất, và là khoảnh khắc đẹp nhất của game.
+
+Lửa tắt hẳn không bị loại: quạt đúng vùng vàng để nhóm lại, hoặc chờ đồng đội truyền lửa cứu. **Ai nhiều điểm tia lửa nhất thắng**, kèm giải **phòng ban giữ lửa tốt nhất**.
 
 ## Chạy thử
 
 ```bash
 npm install
-npm run demo        # server + 14 bot lái quanh cho sống động
-# Mở http://localhost:3000          -> màn hình người chơi
-# Mở http://localhost:3000/stage.html -> màn hình sân khấu (chiếu LED)
-npm run smoke       # test tự động: vào game, lái tới mảnh, trả lời đúng, +1 điểm
+npm run demo        # server + 60 bot giữ lửa cho phượng hoàng sống động
+# Mở http://localhost:3000            -> màn hình người chơi
+# Mở http://localhost:3000/stage.html  -> màn hình sân khấu (chiếu LED)
+npm run smoke       # test tự động: vào game, quạt đúng vùng vàng, điểm tăng
 ```
 
 ## Vận hành sự kiện thật
@@ -33,41 +41,40 @@ npm run smoke       # test tự động: vào game, lái tới mảnh, trả l�
 ADMIN_TOKEN="<chuỗi-bí-mật-dài>" DEMO_BOTS=0 EVENT_LOBBY=1 npm start
 ```
 
-MC/điều phối dùng các lệnh quản trị (header `x-admin-token`):
-
-| Lệnh | Tác dụng |
+| Lệnh MC/điều phối (header `x-admin-token`) | Tác dụng |
 |---|---|
-| `POST /admin/pause` | Tạm dừng (MC giới thiệu luật) |
-| `POST /admin/start` | Bắt đầu (chốt kích thước tranh theo số người online) / tiếp tục |
-| `POST /admin/reset` | Ván mới: xoá điểm, tranh trắng lại |
-| `GET /admin/export` | Tải CSV kết quả để trao giải |
+| `POST /admin/start` | Thắp lửa — bắt đầu ván |
+| `POST /admin/pause` | Tạm dừng |
+| `POST /admin/finish` | Chốt ván sớm, hiện quán quân |
+| `POST /admin/reset` | Ván mới |
+| `GET /admin/export` | Tải CSV kết quả trao giải |
 | `GET /health` | Kiểm tra server sống |
 
-Checklist ngày sự kiện, phương án mạng hội trường và kế hoạch dự phòng: xem [docs/EVENT-OPS.md](docs/EVENT-OPS.md).
-Kiến trúc chịu tải 500–1.000 người: xem [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Checklist ngày sự kiện: [docs/EVENT-OPS.md](docs/EVENT-OPS.md) · Kiến trúc chịu tải: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-## Đổi nội dung cho sự kiện
+## Vì sao game này hợp 500–1.000 người
 
-- **Câu hỏi:** sửa `data/questions.json` (hiện là 24 câu mẫu — cần thay bằng câu hỏi thật về FPT Retail, văn hoá công ty, YEP; đáp án đúng nằm ở trường `answer`, chỉ server biết).
-- **Bức tranh:** hiện là hình bình minh vẽ bằng code trong `tileColor()` ở `server.js`. Bản chính thức nên thay bằng ảnh thật của sự kiện (logo/khoảnh khắc tập thể) cắt thành lưới theo kích thước tranh đã chốt — xem mục "Việc còn lại" trong docs/ARCHITECTURE.md.
-- **Phòng ban:** sửa danh sách `<select id="dept">` trong `public/index.html` theo cơ cấu thật.
+- **Trạng thái cực nhẹ:** mỗi người chỉ là một độ sáng ngọn lửa. Server gửi cho mỗi điện thoại trạng thái của chính họ 2 lần/giây, cho sân khấu 1 byte/người — tổng băng thông cả hội trường chỉ vài chục KB/giây, nhẹ hơn game di chuyển hàng chục lần. Nút thắt còn lại là Wi-Fi hội trường, không phải game.
+- **Ai cũng nhìn thấy mình trong hình lớn:** mỗi người được cấp một vị trí cố định trong đội hình phượng hoàng (~1.400 điểm), vào trước hay sau đều rải đều khắp hình.
+- **Không ai bị loại, không ai chờ:** lửa tắt vẫn nhóm lại được; mọi thao tác đều có tác dụng ngay.
+- **Chống gian lận:** server chấm nhịp quạt lửa, hứng tia lửa và truyền lửa; client chỉ gửi thao tác. Rớt mạng vào lại giữ nguyên điểm.
 
 ## Cấu trúc repo
 
 ```
-server.js            Server authoritative (Node + WebSocket, 1 dependency duy nhất: ws)
-public/index.html    Màn hình người chơi (canvas, không asset ngoài, tải rất nhẹ)
-public/stage.html    Màn hình sân khấu cho LED/MC
-data/questions.json  Ngân hàng câu hỏi
-tools/smoke.mjs      Test vòng chơi đầy đủ
+server.js            Server authoritative (Node + WebSocket, 1 dependency: ws)
+public/index.html    Màn hình người chơi (ngọn lửa canvas, không asset ngoài)
+public/stage.html    Màn hình sân khấu: phượng hoàng lửa + xếp hạng
+tools/smoke.mjs      Test vòng chơi
 tools/loadtest.mjs   Mô phỏng 500–1.000 client cùng lúc
 docs/                Kiến trúc + vận hành sự kiện
 Dockerfile           Đóng gói deploy VPS/cloud
 ```
 
-## Nguyên tắc chống gian lận
+## Việc còn lại trước YEP
 
-- Server tính toàn bộ: vị trí xe, chạm mảnh, đúng/sai, điểm. Client chỉ gửi hướng lái và lựa chọn đáp án.
-- Đáp án đúng không bao giờ gửi xuống client trước khi trả lời; thứ tự đáp án được trộn ở server.
-- Mỗi mảnh chỉ một người giữ (reserve) trong lúc trả lời; rớt mạng thì mảnh được thả ra, điểm vẫn giữ để vào lại bằng token.
-- Giới hạn tốc độ tin nhắn và tốc độ xe ở server.
+1. Danh sách phòng ban thật (sửa `<select id="dept">` trong `public/index.html`).
+2. Chốt độ dài ván và cơ cấu giải (cá nhân top 1–3 + phòng ban; hoà điểm hiện tại ai vào trước xếp trên).
+3. Load test 1.000 client từ máy khác + diễn tập mạng tại hội trường.
+4. Chốt phương án server tại hội trường hay cloud + QR vào game + kịch bản MC.
+5. Tuỳ chọn: đổi đội hình phượng hoàng thành logo/hình tượng của sự kiện (sửa `buildFormation()` trong `server.js`).

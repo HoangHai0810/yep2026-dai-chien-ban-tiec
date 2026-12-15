@@ -1,1 +1,20 @@
-{"dependencies":{"ws":"^8.18.0"},"description":"Mosaic Rush — original event game for 500-1000 concurrent players: drive, grab a light shard, answer, build the shared mural.","engines":{"node":">=20"},"main":"server.js","name":"yep2026-mosaic-rush","private":true,"scripts":{"demo":"DEMO_BOTS=14 node server.js","loadtest":"node tools/loadtest.mjs","smoke":"node tools/smoke.mjs","start":"node server.js"},"type":"commonjs","version":"0.1.0"}
+{
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "description": "Mot Nghin Ngon Lua — original YEP 2026 event game for 500-1000 concurrent players: keep your flame alive, shield the wind, catch embers, rescue teammates, light the phoenix together.",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "server.js",
+  "name": "yep2026-thousand-flames",
+  "private": true,
+  "scripts": {
+    "demo": "DEMO_BOTS=60 node server.js",
+    "loadtest": "node tools/loadtest.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "start": "node server.js"
+  },
+  "type": "commonjs",
+  "version": "0.1.0"
+}
