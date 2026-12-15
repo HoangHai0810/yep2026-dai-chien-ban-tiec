@@ -5,110 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Đại Chiến Bàn Tiệc — YEP 2026</title>
 <style>
-  /* Spec UI v1.0 (Claude Design): doc game bang hinh/mau/anh sang, chu toi thieu */
-  :root{
-    --night950:#07060B;--night900:#0C0A12;--night800:#15121F;--night700:#1F1A2E;--night600:#2B2540;
-    --gold200:#FFF0B8;--gold300:#FFE08A;--gold400:#FFC83D;--gold500:#D99A1E;--gold700:#8A5A10;
-    --war:#E5363F;--warGlow:#FF5A4F;--ally:#22D3C5;--ash:#8C8A99;--ivory:#F6EFDD;--ivoryDim:#BFB8A6;
-  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 560px at 50% -8%,#241a33 0%,var(--night900) 55%,var(--night950) 100%);color:var(--ivory);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
-  #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
-  /* Header quoc gia */
-  #header{display:flex;gap:8px;align-items:stretch;height:64px;flex:none}
-  #flag{width:52px;flex:none;border-radius:10px;border:2px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
-  #flag .sym{width:26px;height:26px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.6)}
-  #flag .num{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1.05;text-shadow:0 2px 3px rgba(0,0,0,.65)}
-  #stats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px}
-  .stat{display:flex;align-items:center;gap:5px;background:var(--night800);border:1px solid var(--night600);border-radius:9px;padding:0 8px;min-width:0}
-  .stat svg{width:19px;height:19px;flex:none}
-  .stat b{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:18px;line-height:1}
-  .stat.danger{border-color:var(--war);animation:blink 1s infinite}
-  .stat.danger b{color:var(--warGlow)}
-  @keyframes blink{0%,100%{box-shadow:0 0 0 rgba(229,54,63,0)}50%{box-shadow:0 0 14px rgba(229,54,63,.75)}}
-  #clock{width:64px;flex:none;position:relative;display:flex;align-items:center;justify-content:center}
-  #clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-  #clockNum{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:24px}
-  #clock.low #clockNum{color:var(--warGlow)}
-  #clock.pulse{animation:pulse .3s ease-in-out infinite alternate}
-  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.13)}}
-  /* Ban do mini */
-  #mapBox{flex:none;height:348px;position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--night600);background:#0a1410;box-shadow:0 10px 24px rgba(0,0,0,.55)}
-  #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-  #locator{display:none;position:absolute;left:8px;top:8px;width:64px;height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(7,6,11,.72);pointer-events:none}
-  #reportLine{position:absolute;left:10px;right:10px;bottom:9px;text-align:center;font-weight:700;font-size:15px;background:rgba(7,6,11,.78);border:1px solid var(--gold500);border-radius:12px;padding:8px 10px;display:none}
-  /* Thanh luc */
-  #power{flex:none;height:46px;display:flex;align-items:center;gap:8px;background:var(--night800);border:1px solid var(--night600);border-radius:14px;padding:0 12px}
-  #power .pnum{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:22px;min-width:44px;text-align:center}
-  #power .pnum.atk{color:var(--warGlow)} #power .pnum.def{color:#7FD6FF}
-  #powerTrack{flex:1;height:20px;border-radius:10px;overflow:hidden;display:flex;background:#2b3f66;position:relative;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
-  #powerAtk{height:100%;background:linear-gradient(180deg,#FF8A3D,var(--war));transition:width .4s ease}
-  #powerDef{height:100%;flex:1;background:linear-gradient(180deg,#4F7FB8,#2b3f66)}
-  #powerDef.fog{background:repeating-linear-gradient(45deg,#5A5868 0 8px,#3c3a48 8px 16px)}
-  #powerMid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--gold200);opacity:.9}
-  /* Nut nhiem vu */
-  #missions{flex:1;min-height:0;display:flex;align-items:flex-end;padding-bottom:2px}
-  .mrow{flex:1;display:flex;gap:5px;align-items:flex-end;height:100%}
-  #mrow2{display:none}
-  .mission{flex:1;height:88%;border:2.5px solid #3a2c1c;background:#1c150e;border-radius:12px;padding:0;cursor:pointer;color:var(--ivory);display:flex;flex-direction:column;overflow:hidden;position:relative;transition:transform .18s,border-color .18s;min-width:0;box-shadow:0 8px 18px rgba(0,0,0,.6)}
-  .mission .art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-  .mission .art img{width:100%;height:100%;object-fit:cover;display:block}
-  .mission .crew{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center;gap:2.5px;background:linear-gradient(transparent,rgba(0,0,0,.88));padding:6px 3px 2px;flex-wrap:wrap}
-  .mission .crew .dot{width:9px;height:9px;border-radius:50%;background:var(--ivoryDim);flex:none}
-  .mission .crew .dot.me{background:var(--gold400);box-shadow:0 0 7px var(--gold400)}
-  .mission .crew b{font-family:Oswald,system-ui,sans-serif;font-size:17px;margin-left:4px}
-  .mission.sel{flex:1.75;height:100%;border:3px solid var(--gold400);box-shadow:0 0 20px rgba(255,200,61,.65);transform:translateY(-4px)}
-  .mission.dim{filter:saturate(.75) brightness(.85)}
-  .mission:active{transform:scale(.96)}
-  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
-  #missions.locked .mission{opacity:.45;pointer-events:none;filter:saturate(.4)}
-  /* Overlay vao game / ket thuc */
-  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(1000px 620px at 50% -8%,#2b1d3d 0%,var(--night900) 55%,var(--night950) 100%);overflow:auto}
+  html,body{margin:0;height:100%;overflow:hidden;background:#14100c;color:#f5ecd7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #topBar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;gap:6px;z-index:5;align-items:stretch;pointer-events:none}
+  .chip{background:rgba(16,12,8,.85);border:2px solid rgba(255,200,61,.55);border-radius:999px;padding:5px 13px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:6px}
+  .chip svg{width:18px;height:18px}
+  #flagChip{color:#fff}
+  #clock{margin-left:auto;font-size:19px}
+  #pctCol{position:fixed;left:8px;top:38%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
+  .pct{width:52px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(16,12,8,.85);color:#f5ecd7;font-size:15px;font-weight:900;cursor:pointer}
+  .pct.sel{border-color:#ffc83d;background:rgba(120,80,10,.92);box-shadow:0 0 14px rgba(255,200,61,.6)}
+  #zoomCol{position:fixed;right:8px;top:38%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
+  .zbtn{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,12,8,.85);color:#f5ecd7;font-size:20px;font-weight:900;cursor:pointer}
+  #roles{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:6px;z-index:5;height:104px;align-items:flex-end}
+  .role{flex:1;height:88%;border:2.5px solid #3a2c1c;background:#1c150e;border-radius:14px;padding:0;cursor:pointer;color:#f5ecd7;overflow:hidden;position:relative;box-shadow:0 8px 18px rgba(0,0,0,.6);transition:height .15s}
+  .role img{width:100%;height:100%;object-fit:cover;display:block}
+  .role .crew{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:3px;background:linear-gradient(transparent,rgba(0,0,0,.9));padding:14px 2px 3px}
+  .role .dot{width:8px;height:8px;border-radius:50%;background:#bfb8a6}
+  .role .dot.me{background:#ffc83d;box-shadow:0 0 7px #ffc83d}
+  .role .crew b{font-size:16px;margin-left:3px}
+  .role.sel{height:100%;border:3px solid #ffc83d;box-shadow:0 0 20px rgba(255,200,61,.65)}
+  .role.dim{filter:saturate(.75) brightness(.85)}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(1000px 620px at 50% -8%,#2b1d3d 0%,#0c0a12 55%,#07060b 100%);overflow:auto}
   .cardBox{width:min(420px,100%);text-align:center}
-  h1{margin:0 0 12px;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:29px;letter-spacing:.02em;color:var(--gold300);text-shadow:0 3px 0 var(--gold700),0 8px 22px rgba(0,0,0,.7)}
-  #bigFlag{width:190px;height:238px;margin:0 auto 14px;border-radius:8px 8px 26px 26px;border:3px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 24px 50px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.4);transition:background .3s}
-  #bigFlag .sym{width:84px;height:84px;line-height:1.1;text-shadow:0 4px 8px rgba(0,0,0,.6)}
-  #bigFlag .lbl{font-size:13px;font-weight:800;letter-spacing:.35em;opacity:.92}
-  #bigFlag .num{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:82px;line-height:.95;text-shadow:0 4px 10px rgba(0,0,0,.65)}
-  input.name,select{width:100%;padding:13px 15px;margin:0 0 9px;border-radius:14px;border:1.5px solid var(--night600);background:var(--night800);color:var(--ivory);font-size:16px;outline:none;text-align:center}
-  select option{color:#111}
-  button.big{width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(180deg,var(--gold300),var(--gold500));color:#3a2403;font-size:19px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 12px 30px rgba(217,154,30,.4);animation:breathe 2.4s ease-in-out infinite}
+  h1{margin:0 0 12px;font-size:30px;font-weight:900;letter-spacing:.02em;color:#ffe08a;text-shadow:0 3px 0 #8a5a10,0 8px 22px rgba(0,0,0,.7)}
+  #bigFlag{width:180px;height:220px;margin:0 auto 14px;border-radius:8px 8px 26px 26px;border:3px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 24px 50px rgba(0,0,0,.65);transition:background .3s}
+  #bigFlag .lbl{font-size:13px;font-weight:800;letter-spacing:.35em}
+  #bigFlag .num{font-size:80px;font-weight:900;line-height:.95;text-shadow:0 4px 10px rgba(0,0,0,.65)}
+  input.name,select{width:100%;padding:13px 15px;margin:0 0 9px;border-radius:14px;border:1.5px solid #2b2540;background:#15121f;color:#f6efdd;font-size:16px;outline:none;text-align:center}
+  button.big{width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(180deg,#ffe08a,#d99a1e);color:#3a2403;font-size:19px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 12px 30px rgba(217,154,30,.4)}
   #finished{display:none}
   #winnerList{text-align:left;margin:14px auto;max-width:320px;font-size:17px;line-height:2}
   .podium img{width:190px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.7))}
-  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="header">
-    <div id="flag"><div class="sym" id="flagSym"></div><div class="num" id="flagNum">–</div></div>
-    <div id="stats"></div>
-    <div id="clock">
-      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="#2B2540" stroke-width="5"/><circle id="clockArc" cx="32" cy="32" r="28" fill="none" stroke="#FFC83D" stroke-width="5" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="0"/></svg>
-      <div id="clockNum">--</div>
-    </div>
-  </div>
-  <div id="mapBox">
-    <canvas id="map"></canvas>
-    <canvas id="locator" width="128" height="88"></canvas>
-    <div id="reportLine"></div>
-  </div>
-  <div id="power">
-    <div class="pnum atk" id="powAtk">0</div>
-    <div id="powerTrack"><div id="powerAtk" style="width:50%"></div><div id="powerDef"></div><div id="powerMid"></div></div>
-    <div class="pnum def" id="powDef">?</div>
-  </div>
-  <div id="missions">
-    <div class="mrow" id="mrow1"></div>
-    <div class="mrow" id="mrow2"></div>
-  </div>
+<canvas id="cv"></canvas>
+<div id="topBar">
+  <div class="chip" id="flagChip">B?</div>
+  <div class="chip" id="rankChip">#–</div>
+  <div class="chip" id="towerChip">0</div>
+  <div class="chip" id="troopChip">0</div>
+  <div class="chip" id="foodChip">0</div>
+  <div class="chip" id="clock">--:--</div>
 </div>
+<div id="pctCol">
+  <button class="pct" data-pct="0.25">25%</button>
+  <button class="pct sel" data-pct="0.5">50%</button>
+  <button class="pct" data-pct="0.75">75%</button>
+  <button class="pct" data-pct="1">100%</button>
+</div>
+<div id="zoomCol">
+  <button class="zbtn" id="zoomIn">+</button>
+  <button class="zbtn" id="homeBtn">⌂</button>
+  <button class="zbtn" id="zoomOut">−</button>
+</div>
+<div id="roles"></div>
 
 <div class="overlay" id="join">
   <div class="cardBox">
     <h1>ĐẠI CHIẾN BÀN TIỆC</h1>
-    <div id="bigFlag"><div class="sym" id="bigSym"></div><div class="lbl">BÀN</div><div class="num" id="bigNum">?</div></div>
+    <div id="bigFlag"><div class="lbl">BÀN</div><div class="num" id="bigNum">?</div></div>
     <input class="name" id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="name">
     <input class="name" id="table" type="number" min="1" max="140" placeholder="Số bàn" inputmode="numeric">
     <select id="dept">
@@ -119,419 +77,171 @@
     <button class="big" id="joinBtn">VÀO TRẬN</button>
   </div>
 </div>
-
 <div class="overlay" id="finished">
   <div class="cardBox">
     <div class="podium"><img src="assets/castle.png" alt=""></div>
-    <h1 id="winnerLine">CHIẾN TRANH KẾT THÚC</h1>
+    <h1 id="winnerLine">KẾT THÚC</h1>
     <div id="winnerList"></div>
     <p id="mvpLine" style="font-weight:700"></p>
   </div>
 </div>
-
+<script src="game.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const CREST = {
-  dragon:'<path d="M50 6 L88 50 L50 94 L12 50Z"/>',
-  tiger:'<path d="M14 86 L50 14 L86 86 L50 66Z"/>',
-  eagle:'<path d="M6 30 Q50 66 94 30 L94 52 Q50 88 6 52Z"/>',
-  lion:'<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="15" fill="rgba(0,0,0,.35)"/>',
-  wolf:'<path d="M50 8 L92 88 L8 88Z"/>',
-  tower:'<path d="M28 92 V30 h12 V16 h20 v14 h12 v62Z"/>',
-  sun:'<circle cx="50" cy="50" r="22"/><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M81 19L71 29M29 71L19 81"/></g>',
-  moon:'<path d="M66 8 A44 44 0 1 0 66 92 A34 34 0 1 1 66 8Z"/>',
-  crown:'<path d="M10 80 L18 34 L38 56 L50 22 L62 56 L82 34 L90 80Z"/>',
-  star:'<path d="M50 6 L61 38 L95 38 L68 58 L78 92 L50 71 L22 92 L32 58 L5 38 L39 38Z"/>',
-};
-function crestSvg(sym){ return `<svg viewBox="0 0 100 100" width="100%" height="100%" fill="#fff" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))">${CREST[sym]||CREST.star}</svg>`; }
-const NATION_COLORS = ['#E8772E','#BFD93C','#62C23A','#2BAA5E','#22A6E6','#3C66E0','#7D5CE0','#B25AD6','#DE40B5','#EB4C88'];
-const NATION_SYMBOLS = ['dragon','tiger','eagle','lion','wolf','tower','sun','moon','crown','star'];
-function identity(table){ return { color: NATION_COLORS[(table-1)%10], symbol: NATION_SYMBOLS[Math.floor((table-1)/10)%10] }; }
-
-/* Icon nhiem vu ve bang SVG theo spec 2.2 (canh vat chinh + vat phu, hai tong mau) */
-const ART = {
-  produce:`<svg viewBox="0 0 96 96"><rect x="52" y="52" width="34" height="36" rx="7" fill="#7A5230"/><path d="M52 62h34" stroke="#5b3c20" stroke-width="4"/><ellipse cx="69" cy="52" rx="15" ry="7" fill="#E9DFC4"/><g stroke="#8DBB3F" stroke-width="5" stroke-linecap="round"><path d="M30 88V34"/><path d="M20 88V44"/><path d="M40 88V44"/></g><g fill="#E8C84A"><ellipse cx="30" cy="26" rx="6" ry="13"/><ellipse cx="19" cy="36" rx="5" ry="11" transform="rotate(-18 19 36)"/><ellipse cx="41" cy="36" rx="5" ry="11" transform="rotate(18 41 36)"/></g><rect x="17" y="66" width="27" height="7" rx="3" fill="#B07A3A"/></svg>`,
-  recruit:`<svg viewBox="0 0 96 96"><path d="M8 88 L34 40 L60 88Z" fill="#5b6b52"/><path d="M34 40 L34 88" stroke="#42503c" stroke-width="4"/><rect x="66" y="10" width="5" height="78" fill="#7A5230"/><path d="M71 12 L92 20 L71 30Z" fill="#E5363F"/><circle cx="52" cy="34" r="11" fill="#E8B98A"/><path d="M40 32a12 12 0 0 1 24 0Z" fill="#6F8FB0"/><rect x="39" y="30" width="26" height="5" rx="2" fill="#4c6582"/><path d="M42 46h20l4 26H38Z" fill="#6F8FB0"/><rect x="42" y="58" width="20" height="6" fill="#B07A3A"/><path d="M62 50 L70 34" stroke="#E8B98A" stroke-width="7" stroke-linecap="round"/></svg>`,
-  attack:`<svg viewBox="0 0 96 96"><path d="M48 90c-14-8-20-20-14-34 4 6 8 8 10 8-2-12 2-24 12-34 0 14 6 20 10 28 4 10 0 24-18 32Z" fill="#FF8A3D"/><path d="M48 88c-8-6-11-14-7-23 3 4 5 5 7 5 0-8 3-15 8-20 1 10 5 14 6 20 1 8-5 16-14 18Z" fill="#FFC83D"/><g stroke-linecap="round"><path d="M22 16 L66 72" stroke="#D7DEE8" stroke-width="8"/><path d="M74 16 L30 72" stroke="#B9C4D4" stroke-width="8"/><path d="M16 10l12 12M80 10L68 22" stroke="#7A5230" stroke-width="7"/><circle cx="14" cy="8" r="5" fill="#B07A3A"/><circle cx="82" cy="8" r="5" fill="#B07A3A"/></g></svg>`,
-  defend:`<svg viewBox="0 0 96 96"><path d="M14 88V40h10v-8h10v8h28v-8h10v8h10v48Z" fill="#8C93A8"/><path d="M14 88V40h10v-8h10v8h28v-8h10v8h10v48" fill="none" stroke="#5d6376" stroke-width="3"/><path d="M40 88V64a8 8 0 0 1 16 0v24Z" fill="#3a3f52"/><path d="M48 12l20 7v20c0 16-9 26-20 32C37 65 28 55 28 39V19Z" fill="#4F7FB8" stroke="#FFC83D" stroke-width="4"/><path d="M48 20v42M36 32h24" stroke="#FFC83D" stroke-width="5" stroke-linecap="round"/></svg>`,
-  build:`<svg viewBox="0 0 96 96"><rect x="30" y="38" width="36" height="50" fill="#A85B32"/><path d="M30 52h36M30 66h36M42 38v14M54 52v14M42 66v22" stroke="#7c3f20" stroke-width="4"/><path d="M26 38h44l-6-12H32Z" fill="#C46A3A"/><path d="M12 88V20h58" stroke="#7A5230" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M12 34 L34 20" stroke="#7A5230" stroke-width="5"/><path d="M62 20v18" stroke="#E9DFC4" stroke-width="3"/><rect x="50" y="38" width="24" height="16" rx="2" fill="#8C93A8" stroke="#5d6376" stroke-width="3"/></svg>`,
-  scout:`<svg viewBox="0 0 96 96"><path d="M6 22c14-10 30-10 42 0-12 2-18 6-22 12-4-6-10-10-20-12Z" fill="#3E4C86"/><circle cx="50" cy="24" r="5" fill="#E9DFC4"/><g transform="rotate(-24 48 62)"><rect x="24" y="50" width="34" height="17" rx="8" fill="#B07A3A"/><rect x="52" y="46" width="26" height="25" rx="9" fill="#8a5c28"/><ellipse cx="79" cy="58" rx="6" ry="11" fill="#7FD6FF"/><rect x="16" y="53" width="10" height="11" rx="4" fill="#6e471e"/></g><path d="M78 34l10-8M84 46l12-4" stroke="#FFE08A" stroke-width="4" stroke-linecap="round"/></svg>`,
-  diplomacy:`<svg viewBox="0 0 96 96"><rect x="22" y="16" width="52" height="64" rx="6" fill="#E9DFC4"/><path d="M32 32h32M32 44h32M32 56h20" stroke="#8a7a55" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="48" rx="7" ry="32" fill="#d8c9a3"/><ellipse cx="74" cy="48" rx="7" ry="32" fill="#d8c9a3"/><path d="M40 66l8 18 8-18" fill="#22D3C5"/><circle cx="48" cy="64" r="11" fill="#0E8F86" stroke="#FFE08A" stroke-width="3"/><path d="M43 64l4 4 7-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
-};
-const STAT_ICONS = {
-  food:`<svg viewBox="0 0 24 24"><path d="M5 21c-1-6 1-12 7-14 6 2 8 8 7 14Z" fill="#C9A15A"/><path d="M8 7h8" stroke="#7A5230" stroke-width="2.4" stroke-linecap="round"/></svg>`,
-  troops:`<svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0Z" fill="#6F8FB0"/><rect x="3" y="15" width="18" height="3" rx="1.5" fill="#4c6582"/><path d="M12 4v5" stroke="#E5363F" stroke-width="3" stroke-linecap="round"/></svg>`,
-  fort:`<svg viewBox="0 0 24 24"><path d="M5 21V9h3V6h3v3h2V6h3v3h3v12Z" fill="#8C93A8"/><path d="M10 21v-5a2 2 0 0 1 4 0v5Z" fill="#3a3f52"/></svg>`,
-  gold:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#FFC83D" stroke="#D99A1E" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#D99A1E" stroke-width="2"/></svg>`,
-  morale:`<svg viewBox="0 0 24 24"><path d="M12 21C6 16 3 12.5 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.5-3 7-9 12Z" fill="#E5363F"/></svg>`,
-  territory:`<svg viewBox="0 0 24 24"><path d="M4 20 9 6l5 7 3-4 3 11Z" fill="#62C23A"/><rect x="11" y="3" width="2" height="9" fill="#7A5230"/><path d="M13 3l6 2-6 2Z" fill="#FFC83D"/></svg>`,
-};
-const MISSIONS = ['produce','recruit','attack','defend','build','scout','diplomacy'];
-let ws=null, myId=null, state=null, phaseEndsAt=0, planTotal=35;
-let camX=null, camY=null; // tam khung ban do mini (toa do o)
+const ROLES = [
+  { id: 'food', art: 'mission-produce.jpg' },
+  { id: 'recruit', art: 'mission-recruit.jpg' },
+  { id: 'march', art: 'mission-attack.jpg' },
+  { id: 'defend', art: 'mission-defend.jpg' },
+];
+let ws = null, map = null, state = null, myTable = 0, myRole = 'recruit', pct = 0.5;
+let view = { cx: 0.5, cy: 0.5, scale: 1.3 };
+let drag = null, pan = null, lastGeom = null;
 $('name').value = localStorage.getItem('dcbt_name') || '';
 $('table').value = localStorage.getItem('dcbt_table') || '';
 $('dept').value = localStorage.getItem('dcbt_dept') || 'Kinh doanh';
-function previewFlag(){
+function previewFlag() {
   const t = Number($('table').value) || 0;
-  if (t >= 1) { const idn = identity(t); $('bigFlag').style.background = idn.color; $('bigSym').innerHTML = crestSvg(idn.symbol); $('bigNum').textContent = t; }
-  else { $('bigFlag').style.background = '#2B2540'; $('bigSym').innerHTML = crestSvg('star'); $('bigNum').textContent = '?'; }
+  $('bigFlag').style.background = t >= 1 ? colorOf(t) : '#2b2540';
+  $('bigNum').textContent = t >= 1 ? t : '?';
 }
 $('table').addEventListener('input', previewFlag); previewFlag();
+function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
-function sendMsg(o){ if (ws && ws.readyState===1) ws.send(JSON.stringify(o)); }
-function sendOrder(){
-  if (!state) return;
-  sendMsg({ t:'order', mission:state.you.mission, targetCell:state.you.targetCell, allyTable:state.you.allyTable });
-  if (navigator.vibrate) navigator.vibrate(15);
-}
-
-/* ---------- Ban do mini 7x5, cham truc tiep, keo de dich khung ---------- */
-const mapCv = $('map'), mctx = mapCv.getContext('2d');
-const IMG = {};
-for (const n of ['ground','castle','soldier','explosion','trees','mountain','tower','tent']){
-  IMG[n] = new Image(); IMG[n].src = 'assets/' + n + (n==='ground' ? '.jpg' : '.png');
-}
-function hueOf(hex){
-  const r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
-  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); if (mx===mn) return 0;
-  const d=mx-mn; let h;
-  if (mx===r) h=((g-b)/d)%6; else if (mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
-  return Math.round(h*60);
-}
-const _tintCache = {};
-function tinted(ctx, img, x, y, w, h, color, baseHue){
-  if (!img.complete || !img.naturalWidth) return;
-  const rot = ((hueOf(color) - baseHue) % 360 + 360) % 360;
-  if (rot <= 12 || rot >= 348){ ctx.drawImage(img, x, y, w, h); return; }
-  const key = img.src + '|' + color;
-  let c = _tintCache[key];
-  if (!c){
-    c = document.createElement('canvas');
-    c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d');
-    g.filter = `hue-rotate(${rot}deg) saturate(1.15)`;
-    g.drawImage(img, 0, 0);
-    _tintCache[key] = c;
-  }
-  ctx.drawImage(c, x, y, w, h);
-}
-function seeded(n){ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-function drawMap(now){
-  if (!state || !state.cells) return;
-  const box = $('mapBox').getBoundingClientRect();
-  const dpr = devicePixelRatio || 1;
-  if (mapCv.width !== Math.round(box.width*dpr)) { mapCv.width = box.width*dpr; mapCv.height = box.height*dpr; }
-  const W = mapCv.width, H = mapCv.height;
-  const cellPx = Math.min(W/7, H/5);
-  const ox = (W - cellPx*7)/2, oy = (H - cellPx*5)/2;
-  const nationByTable = Object.fromEntries((state.nations||[]).map(n=>[n.table,n]));
-  const sx = Math.round(camX-3), sy = Math.round(camY-2);
-  const px = gx => ox + (gx - sx + .5) * cellPx;
-  const py = gy => oy + (gy - sy + .5) * cellPx;
-  const mctx2 = mctx;
-  mctx2.clearRect(0,0,W,H);
-  if (IMG.ground.complete && IMG.ground.naturalWidth){
-    const sc = Math.max(W/IMG.ground.naturalWidth, H/IMG.ground.naturalHeight) * 1.15;
-    const gw = IMG.ground.naturalWidth*sc, gh = IMG.ground.naturalHeight*sc;
-    const gx0 = Math.max(-(gw-W), Math.min(0, W/2 - gw/2 - (camX - state.mapW/2) * cellPx * .35));
-    const gy0 = Math.max(-(gh-H), Math.min(0, H/2 - gh/2 - (camY - state.mapH/2) * cellPx * .35));
-    mctx2.drawImage(IMG.ground, gx0, gy0, gw, gh);
-  } else { mctx2.fillStyle = '#8a6f4d'; mctx2.fillRect(0,0,W,H); }
-  const vis = state.cells.filter(c => c.x>=sx-1 && c.x<sx+8 && c.y>=sy-1 && c.y<sy+6);
-  // song
-  mctx2.lineCap = 'round';
-  for (const c of vis){
-    if (c.terrain !== 'river') continue;
-    mctx2.strokeStyle = 'rgba(64,140,190,.75)'; mctx2.lineWidth = cellPx * .34;
-    mctx2.beginPath();
-    mctx2.moveTo(px(c.x)-cellPx*.55, py(c.y)+Math.sin(c.x)*cellPx*.12);
-    mctx2.quadraticCurveTo(px(c.x), py(c.y)-cellPx*.18, px(c.x)+cellPx*.55, py(c.y)+Math.cos(c.y)*cellPx*.12);
-    mctx2.stroke();
-  }
-  // lanh tho mem, khong o vuong
-  for (const c of vis){
-    if (!c.owner) continue;
-    const n = nationByTable[c.owner]; if (!n) continue;
-    const r = cellPx * (c.capitalOf ? 1.05 : .8);
-    const g = mctx2.createRadialGradient(px(c.x), py(c.y), r*.1, px(c.x), py(c.y), r);
-    g.addColorStop(0, n.color+'66'); g.addColorStop(.75, n.color+'33'); g.addColorStop(1, n.color+'00');
-    mctx2.fillStyle = g;
-    mctx2.beginPath(); mctx2.ellipse(px(c.x), py(c.y), r, r*.72, 0, 0, Math.PI*2); mctx2.fill();
-  }
-  // dia hinh
-  for (const c of vis){
-    const jx=(seeded(c.id*3+1)-.5)*cellPx*.3, jy=(seeded(c.id*3+2)-.5)*cellPx*.25;
-    if (c.terrain==='forest' && !c.capitalOf){
-      const w=cellPx*1.05;
-      if (IMG.trees.complete) mctx2.drawImage(IMG.trees, px(c.x)-w/2+jx, py(c.y)-w*.82+jy, w, w*1.16);
-    } else if (c.terrain==='mountain'){
-      const w=cellPx*1.1;
-      if (IMG.mountain.complete) mctx2.drawImage(IMG.mountain, px(c.x)-w/2+jx, py(c.y)-w*.5+jy, w, w*.72);
-    }
-  }
-  // dat chiem: thap/trai + linh gac
-  for (const c of vis){
-    if (!c.owner || c.capitalOf) continue;
-    const n = nationByTable[c.owner]; if (!n) continue;
-    const img = c.terrain==='forest' ? IMG.tent : IMG.tower;
-    const w = cellPx*.62;
-    if (img.complete && img.naturalWidth){
-      const h = w*img.naturalHeight/img.naturalWidth;
-      tinted(mctx2, img, px(c.x)-w/2, py(c.y)-h*.78, w, h, n.color, 0);
-    }
-    for (let i=0;i<4;i++){
-      const sw=cellPx*.17;
-      tinted(mctx2, IMG.soldier, px(c.x)+(i-1.5)*cellPx*.17-sw/2,
-        py(c.y)+cellPx*.24+Math.sin(now/170+i*1.6+c.id)*2-sw*1.32, sw, sw*1.32, n.color, 212);
-    }
-  }
-  // muc tieu danh duoc: vong do tho + phieu ca ban
-  const pulse = 1 + Math.sin(now/220)*.08;
-  for (const t of (state.targets||[])){
-    const c = state.cells[t.cellId]; if (!c) continue;
-    if (c.x<sx-1||c.x>=sx+8||c.y<sy-1||c.y>=sy+6) continue;
-    const sel = state.you.targetCell===t.cellId;
-    mctx2.strokeStyle = sel ? '#FFC83D' : 'rgba(229,54,63,.9)';
-    mctx2.lineWidth = sel ? 5 : 3.5;
-    mctx2.beginPath(); mctx2.ellipse(px(c.x), py(c.y), cellPx*.46*pulse, cellPx*.34*pulse, 0, 0, Math.PI*2); mctx2.stroke();
-    for (let i=0;i<Math.min(t.votes||0,10);i++){
-      mctx2.fillStyle = '#FFE08A';
-      mctx2.beginPath();
-      mctx2.arc(px(c.x)-cellPx*.3+i*cellPx*.13, py(c.y)-cellPx*.52, 4.5, 0, Math.PI*2);
-      mctx2.fill();
-    }
-  }
-  // thu do + doan quan + the so
-  for (const c of vis){
-    if (!c.capitalOf) continue;
-    const n = nationByTable[c.capitalOf]; if (!n) continue;
-    const w = cellPx*1.5;
-    mctx2.save();
-    if (!n.alive) mctx2.filter = 'grayscale(1) brightness(.55)';
-    if (IMG.castle.complete && IMG.castle.naturalWidth){
-      const h = w*IMG.castle.naturalHeight/IMG.castle.naturalWidth;
-      if (n.alive) tinted(mctx2, IMG.castle, px(c.x)-w/2, py(c.y)-h*.72, w, h, n.color, 212);
-      else mctx2.drawImage(IMG.castle, px(c.x)-w/2, py(c.y)-h*.72, w, h);
-    }
-    mctx2.restore();
-    if (n.alive){
-      for (let i=0;i<16;i++){
-        const row=Math.floor(i/8), col=i%8, sw=cellPx*.185;
-        tinted(mctx2, IMG.soldier,
-          px(c.x)+(col-3.5)*cellPx*.155+(row?cellPx*.07:0)-sw/2,
-          py(c.y)+cellPx*(.34+row*.17)+Math.sin(now/150+i*1.4+c.id)*2.2-sw*1.32,
-          sw, sw*1.32, n.color, 212);
-      }
-    }
-    const label = String(c.capitalOf);
-    mctx2.font = `900 ${Math.max(14, cellPx*.24)}px system-ui`;
-    const tw = mctx2.measureText(label).width + 15;
-    const tx = px(c.x)+w*.18, ty = py(c.y)-cellPx*.62;
-    mctx2.fillStyle = n.alive ? '#f3e5c3' : 'rgba(40,36,32,.9)';
-    mctx2.strokeStyle = n.alive ? n.color : '#555'; mctx2.lineWidth = 3;
-    mctx2.beginPath(); mctx2.roundRect(tx, ty, tw, cellPx*.34, 6); mctx2.fill(); mctx2.stroke();
-    mctx2.fillStyle = n.alive ? '#2a1d10' : '#999';
-    mctx2.textAlign='center'; mctx2.textBaseline='middle';
-    mctx2.fillText(label, tx+tw/2, ty+cellPx*.175);
-  }
-  // mui ten + quan hanh quan + no khi chien bao
-  for (const b of (state.battles||[])){
-    const from = state.cells.find(c=>c.capitalOf===b.from);
-    const to = state.cells[b.to]; if (!from || !to) continue;
-    const n = nationByTable[b.from]; const col = n ? n.color : '#ff5a3c';
-    const x1=px(from.x), y1=py(from.y), x2=px(to.x), y2=py(to.y);
-    const ang=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1);
-    if (len < cellPx*.4) continue;
-    mctx2.save(); mctx2.translate(x1,y1); mctx2.rotate(ang);
-    const grad=mctx2.createLinearGradient(0,0,len,0);
-    grad.addColorStop(0,col+'22'); grad.addColorStop(1,col+'cc');
-    mctx2.fillStyle=grad;
-    const aw=cellPx*.3;
-    mctx2.beginPath();
-    mctx2.moveTo(cellPx*.3,-aw*.55); mctx2.lineTo(len-cellPx*.42,-aw*.55);
-    mctx2.lineTo(len-cellPx*.42,-aw); mctx2.lineTo(len-cellPx*.05,0);
-    mctx2.lineTo(len-cellPx*.42,aw); mctx2.lineTo(len-cellPx*.42,aw*.55);
-    mctx2.lineTo(cellPx*.3,aw*.55); mctx2.closePath(); mctx2.fill();
-    mctx2.restore();
-    for (let i=0;i<6;i++){
-      const t=((now/1400)+i/6)%1, sw=cellPx*.2;
-      tinted(mctx2, IMG.soldier, x1+(x2-x1)*t-sw/2,
-        y1+(y2-y1)*t+Math.sin(now/140+i)*3-sw*1.32, sw, sw*1.32, col, 212);
-    }
-    if (state.phase==='report'){
-      const ew=cellPx*(b.success?1.25:.8)*(1+Math.sin(now/90)*.07);
-      if (IMG.explosion.complete) mctx2.drawImage(IMG.explosion, x2-ew/2, y2-ew/2, ew, ew*.93);
-    }
-  }
-  drawLocator(sx, sy);
-}
-function drawLocator(startX, startY){
-  const c = $('locator'), ctx = c.getContext('2d');
-  if (!state || !state.cells) return;
-  const cw = c.width/state.mapW, ch = c.height/state.mapH;
-  const nationByTable = Object.fromEntries((state.nations||[]).map(n=>[n.table,n]));
-  ctx.clearRect(0,0,c.width,c.height);
-  for (const cell of state.cells){
-    ctx.fillStyle = cell.owner!==null && nationByTable[cell.owner] ? nationByTable[cell.owner].color : '#2b3440';
-    ctx.fillRect(cell.x*cw, cell.y*ch, cw-0.5, ch-0.5);
-  }
-  ctx.strokeStyle = '#FFC83D'; ctx.lineWidth = 2.5;
-  ctx.strokeRect(startX*cw, startY*ch, 7*cw, 5*ch);
-}
-let drag = null;
-mapCv.addEventListener('pointerdown', e => { drag = { x:e.clientX, y:e.clientY, camX, camY, moved:false }; });
-mapCv.addEventListener('pointermove', e => {
-  if (!drag || !state) return;
-  const box = $('mapBox').getBoundingClientRect();
-  const cellPx = Math.min(box.width/7, box.height/5);
-  const dx = (e.clientX-drag.x)/cellPx, dy = (e.clientY-drag.y)/cellPx;
-  if (Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y) > 8) drag.moved = true;
-  if (drag.moved){
-    camX = Math.max(3, Math.min(state.mapW-4, drag.camX-dx));
-    camY = Math.max(2, Math.min(state.mapH-3, drag.camY-dy));
-  }
-});
-mapCv.addEventListener('pointerup', e => {
-  if (!drag || !state) return;
-  const wasDrag = drag.moved; drag = null;
-  if (wasDrag || state.phase!=='planning') return;
-  const box = $('mapBox').getBoundingClientRect();
-  const cellPx = Math.min(box.width/7, box.height/5);
-  const ox = (box.width-cellPx*7)/2, oy = (box.height-cellPx*5)/2;
-  const vx = Math.floor((e.clientX-box.left-ox)/cellPx), vy = Math.floor((e.clientY-box.top-oy)/cellPx);
-  const gx = Math.round(camX-3)+vx, gy = Math.round(camY-2)+vy;
-  if (gx<0||gy<0||gx>=state.mapW||gy>=state.mapH) return;
-  const cellId = gy*state.mapW+gx;
-  const target = state.targets.find(t=>t.cellId===cellId);
-  if (!target) return;
-  state.you.targetCell = cellId;
-  if (state.you.mission==='diplomacy' && target.ownerTable) state.you.allyTable = target.ownerTable;
-  sendOrder(); render(state);
-});
-(function loop(now){ drawMap(now||0); requestAnimationFrame(loop); })(0);
-
-/* ---------- Render ---------- */
-function render(m){
-  if (m.terrainStr){
-    const T = { p:'plain', f:'forest', r:'river', m:'mountain' };
-    m.cells = m.owners.map((owner,i)=>({ id:i, x:i%m.mapW, y:Math.floor(i/m.mapW),
-      terrain:T[m.terrainStr[i]], owner:owner||null, capitalOf:m.capitals[i]||null }));
-    m.nations = m.nations.map(([table,color,symbol,alive])=>({table,color,symbol,alive:!!alive}));
-  }
-  if (state && !m.cells){ m.cells = state.cells; m.nations = state.nations; m.mapW = state.mapW; m.mapH = state.mapH; }
-  state = m;
-  phaseEndsAt = m.phaseEndsAt - ((m.serverNow||Date.now())-Date.now());
-  const n = m.nation;
-  if (camX===null && m.cells){
-    const cap = m.cells[n.capitalCell];
-    camX = Math.max(3, Math.min(m.mapW-4, cap.x)); camY = Math.max(2, Math.min(m.mapH-3, cap.y));
-  }
-  $('flag').style.background = n.color;
-  $('flagSym').innerHTML = crestSvg(n.symbol);
-  $('flagNum').textContent = n.table;
-  const hungry = n.food < Math.ceil(n.troops/12);
-  const stats = [
-    ['food', n.food, hungry], ['troops', n.troops, false], ['fort', n.fort, n.fort<10],
-    ['gold', n.gold, false], ['morale', n.morale, n.morale<65], ['territory', n.territory, false],
-  ];
-  $('stats').innerHTML = stats.map(([k,v,d]) =>
-    `<div class="stat ${d?'danger':''}">${STAT_ICONS[k]}<b>${v}</b></div>`).join('');
-  // thanh luc
-  const atk = m.forecast.attackPower;
-  const target = m.targets.find(t=>t.cellId===m.you.targetCell)
-    || m.targets.find(t=>t.cellId===m.forecast.topTargetCell);
-  $('powAtk').textContent = atk;
-  if (target && target.defense !== null && target.defense !== undefined){
-    $('powDef').textContent = target.defense;
-    $('powerDef').classList.remove('fog');
-    const pct = Math.max(12, Math.min(88, atk/(atk+target.defense)*100));
-    $('powerAtk').style.width = pct+'%';
-  } else if (target){
-    const shields = target.strength && target.strength.label==='Rất mạnh' ? 3
-      : target.strength && target.strength.label==='Mạnh' ? 3
-      : target.strength && target.strength.label==='Trung bình' ? 2 : 1;
-    $('powDef').textContent = ['?','??','???'][shields-1] || '?';
-    $('powerDef').classList.add('fog');
-    $('powerAtk').style.width = (shields===1?62:shields===2?50:38)+'%';
-  } else {
-    $('powDef').textContent = '?';
-    $('powerDef').classList.add('fog');
-    $('powerAtk').style.width = '50%';
-  }
-  // nut nhiem vu
-  const buildRow = (el, list) => {
-    el.innerHTML = list.map(id => {
-      const count = m.missionCounts[id]||0;
-      const dots = Array.from({length:Math.min(count,12)},(_,i)=>
-        `<span class="dot ${m.you.mission===id && i===0 ? 'me':''}"></span>`).join('');
-      return `<button class="mission ${m.you.mission===id?'sel':'dim'}" data-mission="${id}" aria-label="${id}">
-        <div class="art"><img src="assets/mission-${id}.jpg" alt="" draggable="false"></div>
-        <div class="crew">${dots}<b>${count}</b></div></button>`;
-    }).join('');
+document.querySelectorAll('.pct').forEach(el => {
+  el.onclick = () => {
+    pct = Number(el.dataset.pct);
+    document.querySelectorAll('.pct').forEach(x => x.classList.toggle('sel', x === el));
   };
-  buildRow($('mrow1'), MISSIONS);
-  document.querySelectorAll('.mission').forEach(el=>{
-    el.onclick = () => { if (state.phase!=='planning') return; state.you.mission = el.dataset.mission; sendOrder(); render(state); };
-  });
-  $('missions').classList.toggle('locked', m.phase!=='planning');
-  if (m.phase==='report' && m.report && m.report.length){
-    const mine = m.report.find(r=>r.includes(`Bàn ${n.table}`));
-    const nums = mine ? (mine.match(/công (\d+) [>≤] thủ (\d+)/) || []) : [];
-    const win = mine && (mine.includes('chiếm') || mine.includes('xóa sổ'));
-    $('reportLine').textContent = nums.length ? `${nums[1]} — ${nums[2]}` : (win ? 'THẮNG' : mine && mine.includes('liên minh') ? 'LIÊN MINH' : '—');
-    $('reportLine').style.color = win ? '#FFE08A' : '#FF8A80';
-    $('reportLine').style.fontSize = '30px';
-    $('reportLine').style.display = 'block';
-  } else if (!n.alive){
-    $('reportLine').textContent = 'BỊ XÓA SỔ';
-    $('reportLine').style.color = '#FF8A80';
-    $('reportLine').style.fontSize = '24px';
-    $('reportLine').style.display = 'block';
-  } else $('reportLine').style.display = 'none';
+});
+$('zoomIn').onclick = () => { view.scale = Math.min(4.2, view.scale * 1.25); };
+$('zoomOut').onclick = () => { view.scale = Math.max(1, view.scale / 1.25); };
+$('homeBtn').onclick = () => centerOnCapital();
+function centerOnCapital() {
+  if (!map || !state || !state.you) return;
+  const cap = map.nodes[state.you.capital];
+  view.cx = cap[0] / 1000; view.cy = cap[1] / 1000;
 }
-setInterval(()=>{
-  if (!phaseEndsAt || !state) return;
-  const sec = Math.max(0, Math.ceil((phaseEndsAt-Date.now())/1000));
-  $('clockNum').textContent = sec;
-  const frac = Math.max(0, Math.min(1, sec/planTotal));
-  $('clockArc').style.strokeDashoffset = String(176*(1-frac));
-  $('clockArc').style.stroke = sec<=10 && state.phase==='planning' ? '#E5363F' : '#FFC83D';
-  $('clock').classList.toggle('low', sec<=10 && state.phase==='planning');
-  $('clock').classList.toggle('pulse', sec<=5 && state.phase==='planning');
-},200);
 
-function connect(){
-  const proto = location.protocol==='https:' ? 'wss:' : 'ws:';
+const cv = $('cv'), ctx = cv.getContext('2d');
+function nodeAt(x, y) {
+  if (!map || !lastGeom) return null;
+  let best = null, bestD = 1e9;
+  for (let i = 0; i < map.nodes.length; i++) {
+    const [nx, ny] = lastGeom.nodePos(i);
+    const d = Math.hypot(nx - x, ny - y);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return bestD < Math.max(44, lastGeom.cell * 0.62) ? best : null;
+}
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  const node = nodeAt(e.clientX, e.clientY);
+  if (node !== null && state && state.nodes[node][0] === myTable) {
+    drag = { from: node, x: e.clientX, y: e.clientY };
+  } else {
+    pan = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (drag) { drag.x = e.clientX; drag.y = e.clientY; }
+  else if (pan && lastGeom) {
+    const worldW = Math.max(cv.clientWidth, cv.clientHeight / 0.72) * view.scale;
+    view.cx = Math.max(0, Math.min(1, pan.cx - (e.clientX - pan.x) / worldW));
+    view.cy = Math.max(0, Math.min(1, pan.cy - (e.clientY - pan.y) / (Math.max(cv.clientWidth, cv.clientHeight / 0.72) * view.scale * 0.72)));
+  }
+});
+cv.addEventListener('pointerup', e => {
+  if (drag) {
+    const target = nodeAt(e.clientX, e.clientY);
+    if (target !== null && target !== drag.from) {
+      sendMsg({ t: 'dispatch', from: drag.from, to: target, pct });
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+    drag = null;
+  }
+  pan = null;
+});
+cv.addEventListener('pointercancel', () => { drag = null; pan = null; });
+
+function renderRoles() {
+  if (!state || !state.you) return;
+  $('roles').innerHTML = ROLES.map(r => {
+    const count = state.you.roles[r.id] || 0;
+    const dots = Array.from({ length: Math.min(count, 10) }, (_, i) =>
+      `<span class="dot ${myRole === r.id && i === 0 ? 'me' : ''}"></span>`).join('');
+    return `<button class="role ${myRole === r.id ? 'sel' : 'dim'}" data-role="${r.id}" aria-label="${r.id}">
+      <img src="assets/${r.art}" alt="" draggable="false">
+      <div class="crew">${dots}<b>${count}</b></div></button>`;
+  }).join('');
+  document.querySelectorAll('.role').forEach(el => {
+    el.onclick = () => { myRole = el.dataset.role; sendMsg({ t: 'role', role: myRole }); renderRoles(); };
+  });
+}
+function renderHud() {
+  if (!state || !state.you) return;
+  const y = state.you;
+  $('flagChip').textContent = 'B' + y.table;
+  $('flagChip').style.background = y.color;
+  $('rankChip').textContent = '#' + y.rank;
+  $('towerChip').textContent = y.towers;
+  $('troopChip').textContent = y.troops;
+  $('foodChip').textContent = y.food;
+  $('foodChip').style.borderColor = y.food <= 0 ? '#e5363f' : 'rgba(255,200,61,.55)';
+}
+function loop(now) {
+  const W = cv.clientWidth, H = cv.clientHeight;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr)) { cv.width = W * dpr; cv.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  lastGeom = drawWorld(ctx, W, H, map, state, view, myTable, drag, now);
+  if (state) {
+    const sec = Math.max(0, Math.ceil((state.matchEndsAt - Date.now()) / 1000));
+    $('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(`${proto}//${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify({
-    t:'join', name:$('name').value.trim(), dept:$('dept').value,
-    table:Number($('table').value)||1,
-    token:localStorage.getItem('dcbt_token')||undefined,
+    t: 'join', name: $('name').value.trim(), dept: $('dept').value,
+    table: Number($('table').value) || 1,
+    token: localStorage.getItem('dcbt_token') || '',
   }));
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
-    if (m.t==='joined'){ myId=m.id; localStorage.setItem('dcbt_token',m.token); $('join').style.display='none'; }
-    else if (m.t==='state') render(m);
-    else if (m.t==='summary'){ phaseEndsAt = m.phaseEndsAt-((m.serverNow||Date.now())-Date.now()); }
-    else if (m.t==='finished'){
-      $('winnerLine').textContent = m.winner ? `${m.winner.name} THẮNG!` : 'KẾT THÚC';
-      $('winnerList').innerHTML = (m.ranking||[]).slice(0,5).map((n,i)=>
-        `<div>${i+1}. <b>${n.name}</b> · ${n.territory} đất · ${n.troops} quân${n.alive?'':' · bị xóa sổ'}</div>`).join('');
+    if (m.t === 'joined') {
+      myTable = m.table; myRole = m.role;
+      localStorage.setItem('dcbt_token', m.token);
+      $('join').style.display = 'none';
+    } else if (m.t === 'map') {
+      map = m;
+    } else if (m.t === 'state') {
+      const first = !state;
+      state = m;
+      renderHud(); renderRoles();
+      if (first) centerOnCapital();
+    } else if (m.t === 'finished') {
+      $('winnerLine').textContent = m.winner ? 'BÀN ' + m.winner.table + ' THẮNG!' : 'KẾT THÚC';
+      $('winnerList').innerHTML = (m.ranking || []).slice(0, 5).map((n, i) =>
+        `<div>${i + 1}. <b>Bàn ${n.table}</b> · ${n.towers} tháp · ${n.troops} quân</div>`).join('');
       if (m.topPlayers && m.topPlayers[0])
-        $('mvpLine').textContent = `Tướng giỏi nhất: ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table} · ${m.topPlayers[0].score} điểm`;
-      $('finished').style.display='flex';
+        $('mvpLine').textContent = `Tướng giỏi nhất: ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table}`;
+      $('finished').style.display = 'flex';
     }
   };
-  ws.onclose = () => { if (myId) setTimeout(connect,1200); };
+  ws.onclose = () => { if (myTable) setTimeout(connect, 1200); };
 }
 $('joinBtn').onclick = () => {
-  if (!$('name').value.trim()){ $('name').focus(); $('name').placeholder='Tên của bạn!'; return; }
-  if (!$('table').value){ $('table').focus(); $('table').placeholder='Số bàn!'; return; }
-  localStorage.setItem('dcbt_name',$('name').value.trim());
-  localStorage.setItem('dcbt_table',$('table').value);
-  localStorage.setItem('dcbt_dept',$('dept').value);
+  if (!$('name').value.trim()) { $('name').focus(); return; }
+  if (!$('table').value) { $('table').focus(); return; }
+  localStorage.setItem('dcbt_name', $('name').value.trim());
+  localStorage.setItem('dcbt_table', $('table').value);
+  localStorage.setItem('dcbt_dept', $('dept').value);
   connect();
 };
 if (localStorage.getItem('dcbt_token') && localStorage.getItem('dcbt_name')) connect();

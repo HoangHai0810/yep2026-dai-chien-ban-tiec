@@ -7,252 +7,63 @@
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#14100c;color:#f5ecd7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-  #wrap{position:relative;height:100dvh}
-  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #topBar{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:6;align-items:center}
-  .chip{background:rgba(16,12,8,.82);border:2px solid rgba(255,200,61,.7);border-radius:999px;padding:6px 20px;font-size:22px;font-weight:900;letter-spacing:.04em}
-  .chip.big{font-size:30px;padding:6px 30px}
-  .chip svg{vertical-align:-4px}
-  #ranking{position:absolute;right:16px;top:78px;z-index:6;background:rgba(16,12,8,.78);border:2px solid rgba(255,200,61,.45);border-radius:16px;padding:10px 14px;min-width:196px}
-  .row{display:flex;justify-content:space-between;gap:14px;font-size:18px;font-weight:800;padding:3px 0;align-items:center}
-  .dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid rgba(255,255,255,.7)}
-  #banner{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;font-size:34px;font-weight:900;background:rgba(16,12,8,.8);border:2px solid rgba(255,200,61,.65);border-radius:999px;padding:8px 34px;display:none;white-space:nowrap}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #topBar{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
+  .chip{background:rgba(16,12,8,.85);border:2px solid rgba(255,200,61,.7);border-radius:999px;padding:6px 22px;font-size:24px;font-weight:900}
+  .chip.big{font-size:32px;padding:6px 32px}
+  #ranking{position:fixed;right:16px;top:82px;z-index:5;background:rgba(16,12,8,.8);border:2px solid rgba(255,200,61,.45);border-radius:16px;padding:10px 14px;min-width:210px}
+  .row{display:flex;justify-content:space-between;gap:16px;font-size:19px;font-weight:800;padding:3px 0;align-items:center}
+  .dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;border:2px solid rgba(255,255,255,.7)}
+  #banner{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:5;font-size:40px;font-weight:900;background:rgba(16,12,8,.85);border:2px solid rgba(255,200,61,.7);border-radius:999px;padding:10px 40px;display:none;white-space:nowrap}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="cv"></canvas>
-  <div id="topBar">
-    <div class="chip"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffc83d"><path d="M3 18h18l-1.5-9L14 13l-2-7-2 7-5.5-4z"/></svg> <b id="alive">0</b></div>
-    <div class="chip big" id="clock">--</div>
-    <div class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc83d" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l13 13M20 4L7 17M4 15v5h5M20 15v5h-5"/></svg> <b id="roundLine">1/10</b></div>
-  </div>
-  <div id="ranking"></div>
-  <div id="banner"></div>
+<canvas id="cv"></canvas>
+<div id="topBar">
+  <div class="chip" id="alive">0</div>
+  <div class="chip big" id="clock">--:--</div>
+  <div class="chip" id="leader">–</div>
 </div>
+<div id="ranking"></div>
+<div id="banner"></div>
+<script src="game.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-let mapData = null, battles = [], phaseEndsAt = 0, phase = 'lobby', round = 1, maxRounds = 10;
-const IMG = {};
-for (const n of ['ground','castle','soldier','explosion','trees','mountain','tower','tent']){
-  IMG[n] = new Image();
-  IMG[n].src = 'assets/' + n + (n === 'ground' ? '.jpg' : '.png');
-}
-function hueOf(hex){
-  const r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
-  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); if (mx===mn) return 0;
-  const d=mx-mn; let h;
-  if (mx===r) h=((g-b)/d)%6; else if (mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
-  return Math.round(h*60);
-}
-const _tintCache = {};
-function tinted(ctx, img, x, y, w, h, color, baseHue){
-  if (!img.complete || !img.naturalWidth) return;
-  const rot = ((hueOf(color) - baseHue) % 360 + 360) % 360;
-  if (rot <= 12 || rot >= 348){ ctx.drawImage(img, x, y, w, h); return; }
-  const key = img.src + '|' + color;
-  let c = _tintCache[key];
-  if (!c){
-    c = document.createElement('canvas');
-    c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d');
-    g.filter = `hue-rotate(${rot}deg) saturate(1.15)`;
-    g.drawImage(img, 0, 0);
-    _tintCache[key] = c;
-  }
-  ctx.drawImage(c, x, y, w, h);
-}
-function seeded(n){ let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-
-function draw(now){
-  const cv = $('cv'), ctx = cv.getContext('2d');
+let map = null, state = null;
+const cv = $('cv'), ctx = cv.getContext('2d');
+function loop(now) {
   const W = cv.clientWidth, H = cv.clientHeight;
-  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-  ctx.clearRect(0,0,W,H);
-  if (IMG.ground.complete && IMG.ground.naturalWidth){
-    const s = Math.max(W / IMG.ground.naturalWidth, H / IMG.ground.naturalHeight);
-    const gw = IMG.ground.naturalWidth * s, gh = IMG.ground.naturalHeight * s;
-    ctx.drawImage(IMG.ground, (W-gw)/2, (H-gh)/2, gw, gh);
-  } else { ctx.fillStyle = '#8a6f4d'; ctx.fillRect(0,0,W,H); }
-  if (!mapData){ requestAnimationFrame(draw); return; }
-  const cols = mapData.mapW, rows = mapData.mapH, cells = mapData.cells, nations = mapData.nations;
-  const cw = W / cols, ch = H / rows, cell = Math.min(cw, ch);
-  const cx = c => (c.x + .5) * cw, cy = c => (c.y + .5) * ch;
-  const byTable = {}; nations.forEach(n => byTable[n.table] = n);
-
-  // song: dai nuoc uon qua cac o song
-  ctx.lineCap = 'round';
-  for (const c of cells){
-    if (c.terrain !== 'river') continue;
-    ctx.strokeStyle = 'rgba(64,140,190,.75)'; ctx.lineWidth = cell * .34;
-    ctx.beginPath();
-    ctx.moveTo(cx(c) - cw * .55, cy(c) + Math.sin(c.x) * ch * .12);
-    ctx.quadraticCurveTo(cx(c), cy(c) - ch * .18, cx(c) + cw * .55, cy(c) + Math.cos(c.y) * ch * .12);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(190,230,255,.5)'; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    const off = Math.sin(now/500 + c.x) * 4;
-    ctx.moveTo(cx(c) - cw * .3, cy(c) + off); ctx.lineTo(cx(c) + cw * .3, cy(c) - off);
-    ctx.stroke();
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  drawWorld(ctx, W, H, map, state, { cx: 0.5, cy: 0.5, scale: 0.93 }, 0, null, now);
+  if (state) {
+    const sec = Math.max(0, Math.ceil((state.matchEndsAt - Date.now()) / 1000));
+    $('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   }
-  // lanh tho: vet mau mem quanh dat chiem, khong o vuong
-  for (const c of cells){
-    if (!c.owner) continue;
-    const n = byTable[c.owner]; if (!n) continue;
-    const r = cell * (c.capitalOf ? 1.05 : .78);
-    const g = ctx.createRadialGradient(cx(c), cy(c), r * .1, cx(c), cy(c), r);
-    g.addColorStop(0, n.color + '66'); g.addColorStop(.75, n.color + '33'); g.addColorStop(1, n.color + '00');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.ellipse(cx(c), cy(c), r, r * .72, 0, 0, Math.PI * 2); ctx.fill();
-  }
-  // duong mon tu thu do ra dat chiem
-  for (const c of cells){
-    if (!c.owner || c.capitalOf) continue;
-    const cap = cells.find(o => o.capitalOf === c.owner); if (!cap) continue;
-    ctx.strokeStyle = 'rgba(210,180,130,.4)'; ctx.lineWidth = 5; ctx.setLineDash([9,7]);
-    ctx.beginPath(); ctx.moveTo(cx(cap), cy(cap));
-    ctx.quadraticCurveTo((cx(cap)+cx(c))/2, (cy(cap)+cy(c))/2 - 14, cx(c), cy(c)); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  // dia hinh: cay, nui, bui co
-  for (const c of cells){
-    const jx = (seeded(c.id * 3 + 1) - .5) * cw * .3, jy = (seeded(c.id * 3 + 2) - .5) * ch * .25;
-    if (c.terrain === 'forest' && !c.capitalOf){
-      const w = cell * 1.05;
-      if (IMG.trees.complete) ctx.drawImage(IMG.trees, cx(c) - w/2 + jx, cy(c) - w * .82 + jy, w, w * 1.16);
-    } else if (c.terrain === 'mountain'){
-      const w = cell * 1.1;
-      if (IMG.mountain.complete) ctx.drawImage(IMG.mountain, cx(c) - w/2 + jx, cy(c) - w * .5 + jy, w, w * .72);
-    } else if (!c.owner && seeded(c.id) > .72){
-      ctx.fillStyle = 'rgba(90,110,60,.55)';
-      for (let i = 0; i < 5; i++){
-        ctx.beginPath();
-        ctx.ellipse(cx(c) + (seeded(c.id+i)-.5)*cw*.6, cy(c) + (seeded(c.id+i+9)-.5)*ch*.5, 9, 5, 0, 0, Math.PI*2);
-        ctx.fill();
-      }
-    }
-  }
-  // dat chiem: thap canh / trai linh + linh gac
-  for (const c of cells){
-    if (!c.owner || c.capitalOf) continue;
-    const n = byTable[c.owner]; if (!n) continue;
-    const img = c.terrain === 'forest' ? IMG.tent : IMG.tower;
-    const w = cell * .62;
-    if (img.complete && img.naturalWidth){
-      const h = w * img.naturalHeight / img.naturalWidth;
-      tinted(ctx, img, cx(c) - w/2, cy(c) - h * .78, w, h, n.color, 0);
-    }
-    for (let i = 0; i < 4; i++){
-      const sx = cx(c) + (i - 1.5) * cell * .17, sy = cy(c) + ch * .24 + Math.sin(now/170 + i * 1.6 + c.id) * 2;
-      const sw = cell * .17;
-      tinted(ctx, IMG.soldier, sx - sw/2, sy - sw * 1.32, sw, sw * 1.32, n.color, 212);
-    }
-  }
-  // thu do: thanh lon + doan quan + the so
-  for (const c of cells){
-    if (!c.capitalOf) continue;
-    const n = byTable[c.capitalOf]; if (!n) continue;
-    const dead = !n.alive;
-    const w = cell * 1.5;
-    ctx.save();
-    if (dead) ctx.filter = 'grayscale(1) brightness(.55)';
-    if (IMG.castle.complete && IMG.castle.naturalWidth){
-      const h = w * IMG.castle.naturalHeight / IMG.castle.naturalWidth;
-      if (!dead) tinted(ctx, IMG.castle, cx(c) - w/2, cy(c) - h * .72, w, h, n.color, 212);
-      else ctx.drawImage(IMG.castle, cx(c) - w/2, cy(c) - h * .72, w, h);
-    }
-    ctx.restore();
-    if (!dead){
-      const count = 16;
-      for (let i = 0; i < count; i++){
-        const row = Math.floor(i / 8), col = i % 8;
-        const sx = cx(c) + (col - 3.5) * cell * .155 + (row ? cell * .07 : 0);
-        const sy = cy(c) + ch * (.34 + row * .17) + Math.sin(now/150 + i * 1.4 + c.id) * 2.2;
-        const sw = cell * .185;
-        tinted(ctx, IMG.soldier, sx - sw/2, sy - sw * 1.32, sw, sw * 1.32, n.color, 212);
-      }
-    }
-    // the so ban tren thanh, kieu game mau
-    const label = String(c.capitalOf);
-    ctx.font = `900 ${Math.max(15, cell * .24)}px system-ui`;
-    const tw = ctx.measureText(label).width + 16;
-    const tx = cx(c) + w * .18, ty = cy(c) - ch * .62;
-    ctx.fillStyle = dead ? 'rgba(40,36,32,.9)' : '#f3e5c3';
-    ctx.strokeStyle = dead ? '#555' : n.color; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(tx, ty, tw, cell * .34, 6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = dead ? '#999' : '#2a1d10';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, tx + tw/2, ty + cell * .175);
-  }
-  // mui ten tan cong lon ban trong + quan hanh quan + no
-  for (const b of battles){
-    const from = cells.find(c => c.capitalOf === b.from);
-    const to = cells[b.to]; if (!from || !to) continue;
-    const n = byTable[b.from]; const col = n ? n.color : '#ff5a3c';
-    const x1 = cx(from), y1 = cy(from), x2 = cx(to), y2 = cy(to);
-    const ang = Math.atan2(y2 - y1, x2 - x1);
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    ctx.save();
-    ctx.translate(x1, y1); ctx.rotate(ang);
-    const grad = ctx.createLinearGradient(0, 0, len, 0);
-    grad.addColorStop(0, col + '22'); grad.addColorStop(1, col + 'cc');
-    ctx.fillStyle = grad;
-    const aw = cell * .3;
-    ctx.beginPath();
-    ctx.moveTo(cell * .3, -aw * .55); ctx.lineTo(len - cell * .42, -aw * .55);
-    ctx.lineTo(len - cell * .42, -aw); ctx.lineTo(len - cell * .05, 0);
-    ctx.lineTo(len - cell * .42, aw); ctx.lineTo(len - cell * .42, aw * .55);
-    ctx.lineTo(cell * .3, aw * .55); ctx.closePath(); ctx.fill();
-    ctx.restore();
-    for (let i = 0; i < 6; i++){
-      const t = ((now / 1400) + i / 6) % 1;
-      const sx = x1 + (x2 - x1) * t, sy = y1 + (y2 - y1) * t + Math.sin(now/140 + i) * 3;
-      const sw = cell * .2;
-      tinted(ctx, IMG.soldier, sx - sw/2, sy - sw * 1.32, sw, sw * 1.32, col, 212);
-    }
-    if (phase === 'report'){
-      const ew = cell * (b.success ? 1.25 : .8) * (1 + Math.sin(now/90) * .07);
-      if (IMG.explosion.complete) ctx.drawImage(IMG.explosion, x2 - ew/2, y2 - ew/2, ew, ew * .93);
-    }
-  }
-  requestAnimationFrame(draw);
+  requestAnimationFrame(loop);
 }
-requestAnimationFrame(draw);
-
+requestAnimationFrame(loop);
 const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
 ws.onopen = () => ws.send(JSON.stringify({ t: 'spectate' }));
 ws.onmessage = ev => {
   const m = JSON.parse(ev.data);
-  if (m.t === 'summary'){
-    phase = m.phase; round = m.round; maxRounds = m.maxRounds;
-    phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
-    mapData = m; battles = m.battles || [];
-    $('alive').textContent = m.aliveNations;
-    $('roundLine').textContent = `${m.round}/${m.maxRounds}`;
-    $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
-      `<div class="row"><span>${i + 1}. <span class="dot" style="background:${n.color}"></span><b>${n.table}</b></span><span>${n.territory} · ${n.score}</span></div>`).join('');
-    const bEl = $('banner');
-    if (m.phase === 'report' && m.battles && m.battles.length){
-      const wins = m.battles.filter(b => b.success).length;
-      bEl.textContent = `${wins} — ${m.battles.length - wins}`;
-      bEl.style.display = 'block';
-    } else bEl.style.display = 'none';
-  } else if (m.t === 'finished'){
-    phase = 'finished'; battles = m.battles || battles;
-    if (m.cells) mapData = m;
-    const bEl = $('banner');
-    bEl.textContent = m.winner ? `#${m.winner.table}` : '';
-    bEl.style.display = m.winner ? 'block' : 'none';
-    $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
-      `<div class="row"><span>${i + 1}. <span class="dot" style="background:${n.color}"></span><b>${n.table}</b></span><span>${n.territory} · ${n.score}</span></div>`).join('');
+  if (m.t === 'map') map = m;
+  else if (m.t === 'state') {
+    state = m;
+    $('alive').textContent = m.aliveCount;
+    const top = m.ranking && m.ranking[0];
+    $('leader').textContent = top ? 'B' + top.table : '–';
+    const scores = (m.ranking || []).map(r => r.score);
+    const tied = scores.length > 1 && Math.max(...scores) === Math.min(...scores);
+    $('ranking').style.display = tied ? 'none' : 'block';
+    $('ranking').innerHTML = (m.ranking || []).map((n, i) =>
+      `<div class="row"><span>${i + 1}. <span class="dot" style="background:${n.color}"></span><b>B${n.table}</b></span><span>${n.towers} · ${n.score}</span></div>`).join('');
+  } else if (m.t === 'finished') {
+    const b = $('banner');
+    b.textContent = m.winner ? 'BÀN ' + m.winner.table + ' THẮNG!' : 'KẾT THÚC';
+    b.style.display = 'block';
   }
 };
-setInterval(() => {
-  if (!phaseEndsAt) return;
-  const sec = Math.max(0, Math.ceil((phaseEndsAt - Date.now()) / 1000));
-  $('clock').textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-}, 200);
 </script>
 </body>
 </html>

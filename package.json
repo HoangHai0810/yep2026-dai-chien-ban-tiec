@@ -2,7 +2,7 @@
   "dependencies": {
     "ws": "^8.18.0"
   },
-  "description": "Dai Chien Ban Tiec — original YEP 2026 event game for 500-1000 seated players: every banquet table is a nation on a war map, simultaneous tactical rounds with production, recruitment, fortification, scouting, alliances and deterministic combat (no dice). Last table standing wins.",
+  "description": "Dai Chien Ban Tiec — real-time YEP 2026 event game for 500-1000 seated players: every banquet table is a nation, drag troops from your castle to neighbouring towers, four crew roles per table, deterministic combat (no dice). Last table standing wins.",
   "engines": {
     "node": ">=20"
   },
@@ -10,7 +10,7 @@
   "name": "yep2026-dai-chien-ban-tiec",
   "private": true,
   "scripts": {
-    "demo": "DEMO_TABLES=36 BOTS_PER_TABLE=8 PLAN_SEC=18 REPORT_SEC=6 node server.js",
+    "demo": "DEMO_TABLES=36 BOTS_PER_TABLE=8 MATCH_SEC=480 node server.js",
     "loadtest": "node tools/loadtest.mjs",
     "smoke": "node tools/smoke.mjs",
     "start": "node server.js"
