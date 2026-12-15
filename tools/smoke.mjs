@@ -1,51 +1,40 @@
-// Smoke test: 2 nguoi vao cho -> xem gian hang nhau -> gui loi moi doi -> chap nhan -> the doi chu.
-// Chay server truoc, roi: npm run smoke
+// Smoke test: 6 nguoi vao game (du 6 nhom co) -> lenh nhay toi -> dung nhom gong co -> diem tang.
+// Chay server truoc (khong EVENT_LOBBY), roi: npm run smoke
 import WebSocket from 'ws';
 const BASE = process.env.BASE || 'ws://localhost:3000';
-const deadline = setTimeout(() => { console.error('SMOKE FAIL: qua 20s'); process.exit(1); }, 20000);
-function client(name) {
-  return new Promise(resolve => {
-    const ws = new WebSocket(BASE);
-    const state = { ws, name, joined: null, handlers: [] };
-    ws.on('open', () => ws.send(JSON.stringify({ t: 'join', name, dept: 'CNTT' })));
-    ws.on('message', raw => {
-      const m = JSON.parse(raw);
-      if (m.t === 'joined') { state.joined = m; resolve(state); }
-      for (const h of state.handlers) h(m);
-    });
-    ws.on('error', e => { console.error('SMOKE FAIL:', e.message); process.exit(1); });
-  });
+const deadline = setTimeout(() => { console.error('SMOKE FAIL: qua 25s'); process.exit(1); }, 25000);
+const clients = [];
+let pressedBy = null;
+
+function handleCommand(client, m) {
+  if (!client.limb || m.kind === 'rest' || m.kind === 'freeze') return;
+  const mine = m.targets && m.targets.includes(client.limb.id);
+  if (mine && !pressedBy) {
+    pressedBy = client;
+    console.log('Lenh:', m.label, '->', client.name, '(' + client.limb.name + ') gong co');
+    setTimeout(() => client.ws.send(JSON.stringify({ t: 'press', down: true })), 250);
+    setTimeout(() => client.ws.send(JSON.stringify({ t: 'press', down: false })),
+      Math.max(700, m.endsAt - Date.now() - 150));
+  }
 }
-const a = await client('SmokeA');
-const b = await client('SmokeB');
-console.log('A code', a.joined.code, 'hand', a.joined.hand.map(c => c.name).join(', '));
-console.log('B code', b.joined.code, 'hand', b.joined.hand.map(c => c.name).join(', '));
-const give = a.joined.hand[0];
-let want = null;
-b.handlers.push(m => {
-  if (m.t === 'offerReceived') {
-    console.log('B nhan loi moi:', m.give.name, '<->', m.want.name);
-    b.ws.send(JSON.stringify({ t: 'respondOffer', offerId: m.offerId, accept: true }));
-  }
-  if (m.t === 'tradeResult' && m.ok) {
-    const gotIt = m.hand.some(c => c.cardId === give.cardId);
-    console.log('B sau giao dich co the cua A:', gotIt);
-    if (!gotIt) { console.error('SMOKE FAIL: the khong doi chu'); process.exit(1); }
-  }
-});
-a.handlers.push(m => {
-  if (m.t === 'trader' && m.ok) {
-    want = m.hand[0];
-    console.log('A xem gian hang B, muon doi lay:', want.name);
-    a.ws.send(JSON.stringify({ t: 'offer', code: b.joined.code, giveCardId: give.cardId, wantCardId: want.cardId }));
-  }
-  if (m.t === 'tradeResult' && m.ok) {
-    const gotIt = m.hand.some(c => c.cardId === want.cardId);
-    console.log('A sau giao dich co the cua B:', gotIt);
-    if (!gotIt) { console.error('SMOKE FAIL: the khong doi chu'); process.exit(1); }
-    clearTimeout(deadline);
-    console.log('SMOKE PASS');
-    process.exit(0);
-  }
-});
-a.ws.send(JSON.stringify({ t: 'lookup', code: b.joined.code }));
+for (let i = 0; i < 6; i++) {
+  const client = { name: `Smoke${i}`, limb: null, score0: 0, ws: new WebSocket(BASE) };
+  clients.push(client);
+  client.ws.on('open', () => client.ws.send(JSON.stringify({ t: 'join', name: client.name, dept: 'CNTT' })));
+  client.ws.on('message', raw => {
+    const m = JSON.parse(raw);
+    if (m.t === 'joined') {
+      client.limb = m.limb; client.score0 = m.score;
+      console.log(client.name, 'la co bap:', m.limb.icon, m.limb.name);
+      if (m.command) handleCommand(client, m.command);
+    }
+    if (m.t === 'command') handleCommand(client, m);
+    if (m.t === 'state' && pressedBy === client && m.score > client.score0) {
+      console.log('Diem cua', client.name, 'tang:', client.score0, '->', m.score);
+      clearTimeout(deadline);
+      console.log('SMOKE PASS');
+      process.exit(0);
+    }
+  });
+  client.ws.on('error', e => { console.error('SMOKE FAIL:', e.message); process.exit(1); });
+}

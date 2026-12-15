@@ -2,15 +2,15 @@
   "dependencies": {
     "ws": "^8.18.0"
   },
-  "description": "Cho Phien Khong Tien — original YEP 2026 event game for 500-1000 players: secret shopping combos, real in-hall bartering by stall codes, live market prices, a hidden golden customer.",
+  "description": "Nguoi Khong Lo — original YEP 2026 event game for 500-1000 seated players: the whole hall controls one giant dancer on the LED screen, each person is one muscle (arm, leg, head, hips) and must flex on command without leaving their banquet seat.",
   "engines": {
     "node": ">=20"
   },
   "main": "server.js",
-  "name": "yep2026-cho-phien-khong-tien",
+  "name": "yep2026-nguoi-khong-lo",
   "private": true,
   "scripts": {
-    "demo": "DEMO_BOTS=80 node server.js",
+    "demo": "DEMO_BOTS=240 node server.js",
     "loadtest": "node tools/loadtest.mjs",
     "smoke": "node tools/smoke.mjs",
     "start": "node server.js"

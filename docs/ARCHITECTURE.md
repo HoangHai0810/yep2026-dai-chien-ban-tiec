@@ -2,21 +2,20 @@
 
 ## Vì sao game này nhẹ
 
-Trạng thái mỗi người chỉ là 4 thẻ hàng, 1 combo bí mật và điểm số. Không có vị trí, không có snapshot liên tục:
+Trạng thái mỗi người chỉ là một cơ bắp, trạng thái gồng/thả và điểm số:
 
 | Luồng dữ liệu | Tần suất | Kích thước |
 |---|---|---|
-| Lời mời đổi đồ / kết quả (chỉ 2 người liên quan) | theo giao dịch | ~300 byte |
-| Tóm tắt nhẹ cho điện thoại (đồng hồ + hệ số giá) | 1Hz | ~0,2 KB |
-| Bảng giá + xếp hạng đầy đủ | 1Hz | chỉ gửi cho màn hình sân khấu |
-| Sự kiện thị trường / khách vàng | vài lần mỗi ván | ~200 byte |
+| Lệnh nhảy cho mọi người | mỗi 2–4 giây | ~200 byte |
+| Điểm + hạng cá nhân, tóm tắt nhẹ | 1Hz | ~250 byte |
+| Tư thế người khổng lồ (6 hệ số cơ bắp) | 10Hz | chỉ gửi cho màn hình sân khấu |
 
-Load test 1.000 client cùng máy (đổi đồ liên tục, nhanh hơn người thật nhiều lần) đo được **~1,3 KB/giây mỗi điện thoại**, ping p95 ~1ms cùng máy. Một tiến trình Node duy nhất xử lý 1.000 gian hàng rất nhẹ; giao dịch là thao tác nguyên tử trên server nên không nhân bản thẻ được.
+Mỗi điện thoại nhận dưới **1 KB/giây**. Một tiến trình Node duy nhất xử lý 1.000 cơ bắp rất nhẹ; server chấm phản xạ và thời gian gồng theo nhịp 200ms nên không sửa điểm từ client được.
 
-## Nút thắt thật: mạng + không gian hội trường
+## Nút thắt thật: mạng hội trường
 
 1. **Wi-Fi hội trường:** 1.000 thiết bị cùng một Access Point là thảm hoạ kinh điển. Cần đủ AP (kinh nghiệm: 1 AP tốt chịu ~100–150 thiết bị hoạt động) hoặc để mọi người dùng 4G/5G với server cloud.
-2. **Không gian di chuyển:** game cần mọi người đứng dậy đi đổi đồ. Hội trường ghế cố định chật thì đổi đồ với người xung quanh vẫn chơi được, nhưng ban tổ chức nên chừa lối đi và MC khuyến khích di chuyển.
+2. **Độ trễ lệnh nhảy:** lệnh được gửi kèm mốc thời gian server; điện thoại tự bù lệch đồng hồ khi vẽ thanh đếm nhịp. Chấm điểm dựa trên thời điểm server nhận thao tác gồng, nên mạng chậm thiệt thòi nhẹ — diễn tập tại hội trường để kiểm chứng.
 
 ## Phương án triển khai (chọn 1)
 
@@ -34,12 +33,12 @@ CLIENTS=1000 DURATION_SEC=120 ADMIN_TOKEN=... \
   BASE=ws://<ip-server>:3000 npm run loadtest           # máy B
 ```
 
-Tiêu chí đạt: `joined >= 99%`, ping p95 dưới ~150ms trong mạng nội bộ, giao dịch hoàn thành đều, băng thông/client thấp. Load test cùng máy chỉ cho số tham khảo, không thay diễn tập mạng thật.
+Tiêu chí đạt: `joined >= 99%`, ping p95 dưới ~150ms trong mạng nội bộ, điểm tối đa tăng đều theo lệnh, băng thông/client thấp. Load test cùng máy chỉ cho số tham khảo, không thay diễn tập mạng thật.
 
 ## Chống gian lận & độ bền
 
-- Server giữ thẻ/combo/điểm; đổi đồ cần cả hai xác nhận, kiểm tra thẻ còn đúng chủ trước khi hoán đổi.
-- Mã gian hàng 4 số chỉ để tìm nhau trong hội trường; biết mã không lấy được đồ nếu chủ gian hàng không đồng ý.
-- Giới hạn tốc độ tin nhắn; lời mời hết hạn sau 30 giây.
-- Rớt mạng vào lại bằng token, giữ nguyên gian hàng, combo và điểm.
-- Điểm nằm trong RAM; export CSV ngay khi tan chợ.
+- Server giữ cơ bắp, điểm, chuỗi đúng; client chỉ gửi gồng/thả.
+- Bấm nham cơ khác hoặc gồng lúc "ĐỨNG YÊN" bị trừ điểm và đứt chuỗi ngay trên server.
+- Giới hạn tốc độ tin nhắn mỗi người chơi.
+- Rớt mạng vào lại bằng token, giữ nguyên cơ bắp và điểm.
+- Điểm nằm trong RAM; export CSV ngay khi màn nhảy kết thúc.
