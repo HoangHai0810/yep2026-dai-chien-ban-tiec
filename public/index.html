@@ -17,7 +17,7 @@
   /* Header quoc gia */
   #header{display:flex;gap:8px;align-items:stretch;height:64px;flex:none}
   #flag{width:52px;flex:none;border-radius:10px;border:2px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
-  #flag .sym{font-size:21px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+  #flag .sym{width:26px;height:26px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.6)}
   #flag .num{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1.05;text-shadow:0 2px 3px rgba(0,0,0,.65)}
   #stats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px}
   .stat{display:flex;align-items:center;gap:5px;background:var(--night800);border:1px solid var(--night600);border-radius:9px;padding:0 8px;min-width:0}
@@ -33,12 +33,12 @@
   #clock.pulse{animation:pulse .3s ease-in-out infinite alternate}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.13)}}
   /* Ban do mini */
-  #mapBox{flex:none;height:260px;position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--night600);background:#0a1410;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+  #mapBox{flex:none;height:348px;position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--night600);background:#0a1410;box-shadow:0 10px 24px rgba(0,0,0,.55)}
   #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-  #locator{position:absolute;left:8px;top:8px;width:64px;height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(7,6,11,.72);pointer-events:none}
+  #locator{display:none;position:absolute;left:8px;top:8px;width:64px;height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(7,6,11,.72);pointer-events:none}
   #reportLine{position:absolute;left:10px;right:10px;bottom:9px;text-align:center;font-weight:700;font-size:15px;background:rgba(7,6,11,.78);border:1px solid var(--gold500);border-radius:12px;padding:8px 10px;display:none}
   /* Thanh luc */
-  #power{flex:none;height:52px;display:flex;align-items:center;gap:8px;background:var(--night800);border:1px solid var(--night600);border-radius:14px;padding:0 12px}
+  #power{flex:none;height:46px;display:flex;align-items:center;gap:8px;background:var(--night800);border:1px solid var(--night600);border-radius:14px;padding:0 12px}
   #power .pnum{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:22px;min-width:44px;text-align:center}
   #power .pnum.atk{color:var(--warGlow)} #power .pnum.def{color:#7FD6FF}
   #powerTrack{flex:1;height:20px;border-radius:10px;overflow:hidden;display:flex;background:#2b3f66;position:relative;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
@@ -47,17 +47,18 @@
   #powerDef.fog{background:repeating-linear-gradient(45deg,#5A5868 0 8px,#3c3a48 8px 16px)}
   #powerMid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--gold200);opacity:.9}
   /* Nut nhiem vu */
-  #missions{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
-  .mrow{flex:1;display:flex;gap:6px;min-height:0}
-  .mission{flex:1;border:2px solid var(--night600);background:var(--night800);border-radius:14px;padding:0;cursor:pointer;color:var(--ivory);display:flex;flex-direction:column;overflow:hidden;transition:opacity .2s,border-color .2s;min-width:0}
+  #missions{flex:1;min-height:0;display:flex;align-items:flex-end;padding-bottom:2px}
+  .mrow{flex:1;display:flex;gap:5px;align-items:flex-end;height:100%}
+  #mrow2{display:none}
+  .mission{flex:1;height:88%;border:2.5px solid #3a2c1c;background:#1c150e;border-radius:12px;padding:0;cursor:pointer;color:var(--ivory);display:flex;flex-direction:column;overflow:hidden;position:relative;transition:transform .18s,border-color .18s;min-width:0;box-shadow:0 8px 18px rgba(0,0,0,.6)}
   .mission .art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
   .mission .art img{width:100%;height:100%;object-fit:cover;display:block}
-  .mission .crew{flex:none;height:34px;display:flex;align-items:center;justify-content:center;gap:3px;background:rgba(0,0,0,.35);padding:0 6px}
+  .mission .crew{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;justify-content:center;gap:2.5px;background:linear-gradient(transparent,rgba(0,0,0,.88));padding:6px 3px 2px;flex-wrap:wrap}
   .mission .crew .dot{width:9px;height:9px;border-radius:50%;background:var(--ivoryDim);flex:none}
   .mission .crew .dot.me{background:var(--gold400);box-shadow:0 0 7px var(--gold400)}
   .mission .crew b{font-family:Oswald,system-ui,sans-serif;font-size:17px;margin-left:4px}
-  .mission.sel{border:3px solid var(--gold400);box-shadow:0 0 18px rgba(255,200,61,.5);animation:breathe 2.4s ease-in-out infinite}
-  .mission.dim{opacity:.72}
+  .mission.sel{flex:1.75;height:100%;border:3px solid var(--gold400);box-shadow:0 0 20px rgba(255,200,61,.65);transform:translateY(-4px)}
+  .mission.dim{filter:saturate(.75) brightness(.85)}
   .mission:active{transform:scale(.96)}
   @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
   #missions.locked .mission{opacity:.45;pointer-events:none;filter:saturate(.4)}
@@ -66,7 +67,7 @@
   .cardBox{width:min(420px,100%);text-align:center}
   h1{margin:0 0 12px;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:29px;letter-spacing:.02em;color:var(--gold300);text-shadow:0 3px 0 var(--gold700),0 8px 22px rgba(0,0,0,.7)}
   #bigFlag{width:190px;height:238px;margin:0 auto 14px;border-radius:8px 8px 26px 26px;border:3px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 24px 50px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.4);transition:background .3s}
-  #bigFlag .sym{font-size:64px;line-height:1.1;text-shadow:0 4px 8px rgba(0,0,0,.6)}
+  #bigFlag .sym{width:84px;height:84px;line-height:1.1;text-shadow:0 4px 8px rgba(0,0,0,.6)}
   #bigFlag .lbl{font-size:13px;font-weight:800;letter-spacing:.35em;opacity:.92}
   #bigFlag .num{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:82px;line-height:.95;text-shadow:0 4px 10px rgba(0,0,0,.65)}
   input.name,select{width:100%;padding:13px 15px;margin:0 0 9px;border-radius:14px;border:1.5px solid var(--night600);background:var(--night800);color:var(--ivory);font-size:16px;outline:none;text-align:center}
@@ -74,14 +75,14 @@
   button.big{width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(180deg,var(--gold300),var(--gold500));color:#3a2403;font-size:19px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 12px 30px rgba(217,154,30,.4);animation:breathe 2.4s ease-in-out infinite}
   #finished{display:none}
   #winnerList{text-align:left;margin:14px auto;max-width:320px;font-size:17px;line-height:2}
-  .podium{font-size:64px;line-height:1.15}
+  .podium img{width:190px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.7))}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="header">
-    <div id="flag"><div class="sym" id="flagSym">★</div><div class="num" id="flagNum">–</div></div>
+    <div id="flag"><div class="sym" id="flagSym"></div><div class="num" id="flagNum">–</div></div>
     <div id="stats"></div>
     <div id="clock">
       <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="#2B2540" stroke-width="5"/><circle id="clockArc" cx="32" cy="32" r="28" fill="none" stroke="#FFC83D" stroke-width="5" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="0"/></svg>
@@ -107,7 +108,7 @@
 <div class="overlay" id="join">
   <div class="cardBox">
     <h1>ĐẠI CHIẾN BÀN TIỆC</h1>
-    <div id="bigFlag"><div class="sym" id="bigSym">★</div><div class="lbl">BÀN</div><div class="num" id="bigNum">?</div></div>
+    <div id="bigFlag"><div class="sym" id="bigSym"></div><div class="lbl">BÀN</div><div class="num" id="bigNum">?</div></div>
     <input class="name" id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="name">
     <input class="name" id="table" type="number" min="1" max="140" placeholder="Số bàn" inputmode="numeric">
     <select id="dept">
@@ -115,13 +116,13 @@
       <option>CNTT</option><option>Nhân sự</option><option>Tài chính</option>
       <option>Chăm sóc khách hàng</option><option>Khách mời</option>
     </select>
-    <button class="big" id="joinBtn">⚔ VÀO TRẬN</button>
+    <button class="big" id="joinBtn">VÀO TRẬN</button>
   </div>
 </div>
 
 <div class="overlay" id="finished">
   <div class="cardBox">
-    <div class="podium">🏆</div>
+    <div class="podium"><img src="assets/castle.png" alt=""></div>
     <h1 id="winnerLine">CHIẾN TRANH KẾT THÚC</h1>
     <div id="winnerList"></div>
     <p id="mvpLine" style="font-weight:700"></p>
@@ -131,7 +132,19 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const SYMBOLS = { dragon:'🐉', tiger:'🐅', eagle:'🦅', lion:'🦁', wolf:'🐺', tower:'♜', sun:'☀', moon:'☾', crown:'♛', star:'★' };
+const CREST = {
+  dragon:'<path d="M50 6 L88 50 L50 94 L12 50Z"/>',
+  tiger:'<path d="M14 86 L50 14 L86 86 L50 66Z"/>',
+  eagle:'<path d="M6 30 Q50 66 94 30 L94 52 Q50 88 6 52Z"/>',
+  lion:'<circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="15" fill="rgba(0,0,0,.35)"/>',
+  wolf:'<path d="M50 8 L92 88 L8 88Z"/>',
+  tower:'<path d="M28 92 V30 h12 V16 h20 v14 h12 v62Z"/>',
+  sun:'<circle cx="50" cy="50" r="22"/><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M81 19L71 29M29 71L19 81"/></g>',
+  moon:'<path d="M66 8 A44 44 0 1 0 66 92 A34 34 0 1 1 66 8Z"/>',
+  crown:'<path d="M10 80 L18 34 L38 56 L50 22 L62 56 L82 34 L90 80Z"/>',
+  star:'<path d="M50 6 L61 38 L95 38 L68 58 L78 92 L50 71 L22 92 L32 58 L5 38 L39 38Z"/>',
+};
+function crestSvg(sym){ return `<svg viewBox="0 0 100 100" width="100%" height="100%" fill="#fff" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))">${CREST[sym]||CREST.star}</svg>`; }
 const NATION_COLORS = ['#E8772E','#BFD93C','#62C23A','#2BAA5E','#22A6E6','#3C66E0','#7D5CE0','#B25AD6','#DE40B5','#EB4C88'];
 const NATION_SYMBOLS = ['dragon','tiger','eagle','lion','wolf','tower','sun','moon','crown','star'];
 function identity(table){ return { color: NATION_COLORS[(table-1)%10], symbol: NATION_SYMBOLS[Math.floor((table-1)/10)%10] }; }
@@ -162,8 +175,8 @@ $('table').value = localStorage.getItem('dcbt_table') || '';
 $('dept').value = localStorage.getItem('dcbt_dept') || 'Kinh doanh';
 function previewFlag(){
   const t = Number($('table').value) || 0;
-  if (t >= 1) { const idn = identity(t); $('bigFlag').style.background = idn.color; $('bigSym').textContent = SYMBOLS[idn.symbol]; $('bigNum').textContent = t; }
-  else { $('bigFlag').style.background = '#2B2540'; $('bigSym').textContent = '★'; $('bigNum').textContent = '?'; }
+  if (t >= 1) { const idn = identity(t); $('bigFlag').style.background = idn.color; $('bigSym').innerHTML = crestSvg(idn.symbol); $('bigNum').textContent = t; }
+  else { $('bigFlag').style.background = '#2B2540'; $('bigSym').innerHTML = crestSvg('star'); $('bigNum').textContent = '?'; }
 }
 $('table').addEventListener('input', previewFlag); previewFlag();
 
@@ -176,34 +189,35 @@ function sendOrder(){
 
 /* ---------- Ban do mini 7x5, cham truc tiep, keo de dich khung ---------- */
 const mapCv = $('map'), mctx = mapCv.getContext('2d');
-const groundImg = new Image(); groundImg.src = 'assets/ground.jpg';
-const castleImg = new Image(); castleImg.src = 'assets/castle.png';
-function hashCell(x,y){ let h=(x*374761393)^(y*668265263); h=(h^(h>>13))*1274126177; return ((h^(h>>16))>>>0)/4294967295; }
-function drawTree(ctx,x,y,r){
-  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.25,y+r*.75,r*.85,r*.32,0,0,7); ctx.fill();
-  ctx.fillStyle='#5b3c20'; ctx.fillRect(x-r*.09,y+r*.25,r*.18,r*.5);
-  for(const [dx,dy,rr,c] of [[0,-.25,.62,'#1e5c2e'],[-.35,.05,.45,'#276b36'],[.35,.05,.45,'#2f7d3e'],[0,.18,.5,'#35914a']]){
-    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x+dx*r,y+dy*r,rr*r,0,7); ctx.fill();
+const IMG = {};
+for (const n of ['ground','castle','soldier','explosion','trees','mountain','tower','tent']){
+  IMG[n] = new Image(); IMG[n].src = 'assets/' + n + (n==='ground' ? '.jpg' : '.png');
+}
+function hueOf(hex){
+  const r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); if (mx===mn) return 0;
+  const d=mx-mn; let h;
+  if (mx===r) h=((g-b)/d)%6; else if (mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+  return Math.round(h*60);
+}
+const _tintCache = {};
+function tinted(ctx, img, x, y, w, h, color, baseHue){
+  if (!img.complete || !img.naturalWidth) return;
+  const rot = ((hueOf(color) - baseHue) % 360 + 360) % 360;
+  if (rot <= 12 || rot >= 348){ ctx.drawImage(img, x, y, w, h); return; }
+  const key = img.src + '|' + color;
+  let c = _tintCache[key];
+  if (!c){
+    c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    g.filter = `hue-rotate(${rot}deg) saturate(1.15)`;
+    g.drawImage(img, 0, 0);
+    _tintCache[key] = c;
   }
-  ctx.fillStyle='rgba(255,240,180,.35)'; ctx.beginPath(); ctx.arc(x-r*.2,y-r*.45,r*.22,0,7); ctx.fill();
+  ctx.drawImage(c, x, y, w, h);
 }
-function drawMountain(ctx,x,y,r){
-  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.2,y+r*.7,r*.95,r*.3,0,0,7); ctx.fill();
-  ctx.fillStyle='#6b6259'; ctx.beginPath(); ctx.moveTo(x-r*.85,y+r*.7); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#8a7f73'; ctx.beginPath(); ctx.moveTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.lineTo(x+r*.1,y+r*.7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(x-r*.28,y-r*.38); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.28,y-r*.38); ctx.lineTo(x+r*.1,y-r*.5); ctx.lineTo(x,y-r*.34); ctx.lineTo(x-r*.12,y-r*.52); ctx.closePath(); ctx.fill();
-}
-function drawSoldier(ctx,x,y,r,color,bob){
-  const yy=y+Math.sin(bob)*r*.12;
-  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,yy+r*.85,r*.62,r*.22,0,0,7); ctx.fill();
-  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,yy+r*.28,r*.52,0,7); ctx.fill();
-  ctx.fillStyle='#e8b98a'; ctx.beginPath(); ctx.arc(x,yy-r*.32,r*.38,0,7); ctx.fill();
-  ctx.fillStyle='#9aa7b8'; ctx.beginPath(); ctx.arc(x,yy-r*.42,r*.42,Math.PI,0); ctx.fill();
-  ctx.fillRect(x-r*.42,yy-r*.46,r*.84,r*.14);
-  ctx.strokeStyle='#d7dee8'; ctx.lineWidth=Math.max(1.2,r*.16); ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(x+r*.5,yy+r*.1); ctx.lineTo(x+r*.85,yy-r*.55); ctx.stroke();
-}
-const TERRAIN_FILL = { plain:'#33512b', forest:'#1d4028', river:'#1d4258', mountain:'#453d36' };
+function seeded(n){ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 function drawMap(now){
   if (!state || !state.cells) return;
   const box = $('mapBox').getBoundingClientRect();
@@ -213,120 +227,145 @@ function drawMap(now){
   const cellPx = Math.min(W/7, H/5);
   const ox = (W - cellPx*7)/2, oy = (H - cellPx*5)/2;
   const nationByTable = Object.fromEntries((state.nations||[]).map(n=>[n.table,n]));
-  const targetIds = new Set(state.targets.map(t=>t.cellId));
-  mctx.clearRect(0,0,W,H);
-  if (groundImg.complete && groundImg.naturalWidth){
-    const sc = Math.max(W/groundImg.naturalWidth, H/groundImg.naturalHeight);
-    mctx.drawImage(groundImg,(W-groundImg.naturalWidth*sc)/2,(H-groundImg.naturalHeight*sc)/2,groundImg.naturalWidth*sc,groundImg.naturalHeight*sc);
-  } else { mctx.fillStyle='#8a7a52'; mctx.fillRect(0,0,W,H); }
-  const startX = Math.round(camX - 3), startY = Math.round(camY - 2);
-  const pos = {};
-  const castles = [];
-  for (let vy=0; vy<5; vy++) for (let vx=0; vx<7; vx++){
-    const gx = startX+vx, gy = startY+vy;
-    const x = ox+vx*cellPx, y = oy+vy*cellPx;
-    if (gx<0||gy<0||gx>=state.mapW||gy>=state.mapH){
-      mctx.fillStyle='rgba(7,6,11,.88)'; mctx.fillRect(x,y,cellPx,cellPx); continue;
+  const sx = Math.round(camX-3), sy = Math.round(camY-2);
+  const px = gx => ox + (gx - sx + .5) * cellPx;
+  const py = gy => oy + (gy - sy + .5) * cellPx;
+  const mctx2 = mctx;
+  mctx2.clearRect(0,0,W,H);
+  if (IMG.ground.complete && IMG.ground.naturalWidth){
+    const sc = Math.max(W/IMG.ground.naturalWidth, H/IMG.ground.naturalHeight) * 1.15;
+    const gw = IMG.ground.naturalWidth*sc, gh = IMG.ground.naturalHeight*sc;
+    const gx0 = Math.max(-(gw-W), Math.min(0, W/2 - gw/2 - (camX - state.mapW/2) * cellPx * .35));
+    const gy0 = Math.max(-(gh-H), Math.min(0, H/2 - gh/2 - (camY - state.mapH/2) * cellPx * .35));
+    mctx2.drawImage(IMG.ground, gx0, gy0, gw, gh);
+  } else { mctx2.fillStyle = '#8a6f4d'; mctx2.fillRect(0,0,W,H); }
+  const vis = state.cells.filter(c => c.x>=sx-1 && c.x<sx+8 && c.y>=sy-1 && c.y<sy+6);
+  // song
+  mctx2.lineCap = 'round';
+  for (const c of vis){
+    if (c.terrain !== 'river') continue;
+    mctx2.strokeStyle = 'rgba(64,140,190,.75)'; mctx2.lineWidth = cellPx * .34;
+    mctx2.beginPath();
+    mctx2.moveTo(px(c.x)-cellPx*.55, py(c.y)+Math.sin(c.x)*cellPx*.12);
+    mctx2.quadraticCurveTo(px(c.x), py(c.y)-cellPx*.18, px(c.x)+cellPx*.55, py(c.y)+Math.cos(c.y)*cellPx*.12);
+    mctx2.stroke();
+  }
+  // lanh tho mem, khong o vuong
+  for (const c of vis){
+    if (!c.owner) continue;
+    const n = nationByTable[c.owner]; if (!n) continue;
+    const r = cellPx * (c.capitalOf ? 1.05 : .8);
+    const g = mctx2.createRadialGradient(px(c.x), py(c.y), r*.1, px(c.x), py(c.y), r);
+    g.addColorStop(0, n.color+'66'); g.addColorStop(.75, n.color+'33'); g.addColorStop(1, n.color+'00');
+    mctx2.fillStyle = g;
+    mctx2.beginPath(); mctx2.ellipse(px(c.x), py(c.y), r, r*.72, 0, 0, Math.PI*2); mctx2.fill();
+  }
+  // dia hinh
+  for (const c of vis){
+    const jx=(seeded(c.id*3+1)-.5)*cellPx*.3, jy=(seeded(c.id*3+2)-.5)*cellPx*.25;
+    if (c.terrain==='forest' && !c.capitalOf){
+      const w=cellPx*1.05;
+      if (IMG.trees.complete) mctx2.drawImage(IMG.trees, px(c.x)-w/2+jx, py(c.y)-w*.82+jy, w, w*1.16);
+    } else if (c.terrain==='mountain'){
+      const w=cellPx*1.1;
+      if (IMG.mountain.complete) mctx2.drawImage(IMG.mountain, px(c.x)-w/2+jx, py(c.y)-w*.5+jy, w, w*.72);
     }
-    const cell = state.cells[gy*state.mapW+gx];
-    pos[cell.id] = { x:x+cellPx/2, y:y+cellPx/2 };
-    const rnd = hashCell(gx,gy);
-    // lop mau dia hinh + lanh tho
-    const tint = {plain:'rgba(120,160,60,.20)',forest:'rgba(20,80,40,.34)',river:'rgba(30,110,180,.45)',mountain:'rgba(90,80,70,.30)'}[cell.terrain];
-    mctx.fillStyle = tint; mctx.fillRect(x,y,cellPx,cellPx);
-    if (cell.owner !== null && nationByTable[cell.owner]){
-      mctx.globalAlpha = cell.capitalOf ? .34 : .42;
-      mctx.fillStyle = nationByTable[cell.owner].color;
-      mctx.fillRect(x,y,cellPx,cellPx);
-      mctx.globalAlpha = 1;
-      mctx.strokeStyle = nationByTable[cell.owner].color; mctx.lineWidth = 2*dpr;
-      mctx.strokeRect(x+1,y+1,cellPx-2,cellPx-2);
-    } else {
-      mctx.strokeStyle = 'rgba(60,45,25,.35)'; mctx.lineWidth = 1*dpr;
-      mctx.strokeRect(x+.5,y+.5,cellPx-1,cellPx-1);
+  }
+  // dat chiem: thap/trai + linh gac
+  for (const c of vis){
+    if (!c.owner || c.capitalOf) continue;
+    const n = nationByTable[c.owner]; if (!n) continue;
+    const img = c.terrain==='forest' ? IMG.tent : IMG.tower;
+    const w = cellPx*.62;
+    if (img.complete && img.naturalWidth){
+      const h = w*img.naturalHeight/img.naturalWidth;
+      tinted(mctx2, img, px(c.x)-w/2, py(c.y)-h*.78, w, h, n.color, 0);
     }
-    // vat the dia hinh
-    if (cell.terrain==='forest'){
-      drawTree(mctx,x+cellPx*.32,y+cellPx*.42,cellPx*.34);
-      drawTree(mctx,x+cellPx*.68,y+cellPx*.62,cellPx*.28);
-      if (rnd>.5) drawTree(mctx,x+cellPx*.55,y+cellPx*.3,cellPx*.22);
-    } else if (cell.terrain==='mountain'){
-      drawMountain(mctx,x+cellPx/2,y+cellPx/2,cellPx*.46);
-    } else if (cell.terrain==='river'){
-      mctx.strokeStyle='rgba(160,220,255,.75)'; mctx.lineWidth=2.4*dpr; mctx.lineCap='round';
-      for(let i=0;i<3;i++){
-        const yy=y+cellPx*(.3+i*.22), off=Math.sin(now/500+i+gx)*cellPx*.05;
-        mctx.beginPath(); mctx.moveTo(x+cellPx*.18+off,yy);
-        mctx.quadraticCurveTo(x+cellPx*.5,yy-cellPx*.09,x+cellPx*.82+off,yy); mctx.stroke();
+    for (let i=0;i<4;i++){
+      const sw=cellPx*.17;
+      tinted(mctx2, IMG.soldier, px(c.x)+(i-1.5)*cellPx*.17-sw/2,
+        py(c.y)+cellPx*.24+Math.sin(now/170+i*1.6+c.id)*2-sw*1.32, sw, sw*1.32, n.color, 212);
+    }
+  }
+  // muc tieu danh duoc: vong do tho + phieu ca ban
+  const pulse = 1 + Math.sin(now/220)*.08;
+  for (const t of (state.targets||[])){
+    const c = state.cells[t.cellId]; if (!c) continue;
+    if (c.x<sx-1||c.x>=sx+8||c.y<sy-1||c.y>=sy+6) continue;
+    const sel = state.you.targetCell===t.cellId;
+    mctx2.strokeStyle = sel ? '#FFC83D' : 'rgba(229,54,63,.9)';
+    mctx2.lineWidth = sel ? 5 : 3.5;
+    mctx2.beginPath(); mctx2.ellipse(px(c.x), py(c.y), cellPx*.46*pulse, cellPx*.34*pulse, 0, 0, Math.PI*2); mctx2.stroke();
+    for (let i=0;i<Math.min(t.votes||0,10);i++){
+      mctx2.fillStyle = '#FFE08A';
+      mctx2.beginPath();
+      mctx2.arc(px(c.x)-cellPx*.3+i*cellPx*.13, py(c.y)-cellPx*.52, 4.5, 0, Math.PI*2);
+      mctx2.fill();
+    }
+  }
+  // thu do + doan quan + the so
+  for (const c of vis){
+    if (!c.capitalOf) continue;
+    const n = nationByTable[c.capitalOf]; if (!n) continue;
+    const w = cellPx*1.5;
+    mctx2.save();
+    if (!n.alive) mctx2.filter = 'grayscale(1) brightness(.55)';
+    if (IMG.castle.complete && IMG.castle.naturalWidth){
+      const h = w*IMG.castle.naturalHeight/IMG.castle.naturalWidth;
+      if (n.alive) tinted(mctx2, IMG.castle, px(c.x)-w/2, py(c.y)-h*.72, w, h, n.color, 212);
+      else mctx2.drawImage(IMG.castle, px(c.x)-w/2, py(c.y)-h*.72, w, h);
+    }
+    mctx2.restore();
+    if (n.alive){
+      for (let i=0;i<16;i++){
+        const row=Math.floor(i/8), col=i%8, sw=cellPx*.185;
+        tinted(mctx2, IMG.soldier,
+          px(c.x)+(col-3.5)*cellPx*.155+(row?cellPx*.07:0)-sw/2,
+          py(c.y)+cellPx*(.34+row*.17)+Math.sin(now/150+i*1.4+c.id)*2.2-sw*1.32,
+          sw, sw*1.32, n.color, 212);
       }
-    } else if (rnd>.72){
-      drawTree(mctx,x+cellPx*.72,y+cellPx*.68,cellPx*.2);
     }
-    if (cell.capitalOf) castles.push({cell,x,y});
-    else if (cell.owner !== null){
-      // co nho tren dat chiem duoc + linh gac
-      const col = nationByTable[cell.owner].color;
-      mctx.strokeStyle='#4a3220'; mctx.lineWidth=2*dpr;
-      mctx.beginPath(); mctx.moveTo(x+cellPx*.5,y+cellPx*.72); mctx.lineTo(x+cellPx*.5,y+cellPx*.3); mctx.stroke();
-      mctx.fillStyle=col; mctx.beginPath();
-      mctx.moveTo(x+cellPx*.5,y+cellPx*.3); mctx.lineTo(x+cellPx*.78,y+cellPx*.4); mctx.lineTo(x+cellPx*.5,y+cellPx*.5);
-      mctx.closePath(); mctx.fill();
-      drawSoldier(mctx,x+cellPx*.3,y+cellPx*.68,cellPx*.16,col,now/160+gx*2+gy);
+    const label = String(c.capitalOf);
+    mctx2.font = `900 ${Math.max(14, cellPx*.24)}px system-ui`;
+    const tw = mctx2.measureText(label).width + 15;
+    const tx = px(c.x)+w*.18, ty = py(c.y)-cellPx*.62;
+    mctx2.fillStyle = n.alive ? '#f3e5c3' : 'rgba(40,36,32,.9)';
+    mctx2.strokeStyle = n.alive ? n.color : '#555'; mctx2.lineWidth = 3;
+    mctx2.beginPath(); mctx2.roundRect(tx, ty, tw, cellPx*.34, 6); mctx2.fill(); mctx2.stroke();
+    mctx2.fillStyle = n.alive ? '#2a1d10' : '#999';
+    mctx2.textAlign='center'; mctx2.textBaseline='middle';
+    mctx2.fillText(label, tx+tw/2, ty+cellPx*.175);
+  }
+  // mui ten + quan hanh quan + no khi chien bao
+  for (const b of (state.battles||[])){
+    const from = state.cells.find(c=>c.capitalOf===b.from);
+    const to = state.cells[b.to]; if (!from || !to) continue;
+    const n = nationByTable[b.from]; const col = n ? n.color : '#ff5a3c';
+    const x1=px(from.x), y1=py(from.y), x2=px(to.x), y2=py(to.y);
+    const ang=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1);
+    if (len < cellPx*.4) continue;
+    mctx2.save(); mctx2.translate(x1,y1); mctx2.rotate(ang);
+    const grad=mctx2.createLinearGradient(0,0,len,0);
+    grad.addColorStop(0,col+'22'); grad.addColorStop(1,col+'cc');
+    mctx2.fillStyle=grad;
+    const aw=cellPx*.3;
+    mctx2.beginPath();
+    mctx2.moveTo(cellPx*.3,-aw*.55); mctx2.lineTo(len-cellPx*.42,-aw*.55);
+    mctx2.lineTo(len-cellPx*.42,-aw); mctx2.lineTo(len-cellPx*.05,0);
+    mctx2.lineTo(len-cellPx*.42,aw); mctx2.lineTo(len-cellPx*.42,aw*.55);
+    mctx2.lineTo(cellPx*.3,aw*.55); mctx2.closePath(); mctx2.fill();
+    mctx2.restore();
+    for (let i=0;i<6;i++){
+      const t=((now/1400)+i/6)%1, sw=cellPx*.2;
+      tinted(mctx2, IMG.soldier, x1+(x2-x1)*t-sw/2,
+        y1+(y2-y1)*t+Math.sin(now/140+i)*3-sw*1.32, sw, sw*1.32, col, 212);
     }
-    if (targetIds.has(cell.id) && state.phase==='planning'){
-      const pulse = .55 + Math.sin(now/190)*.45;
-      mctx.strokeStyle = `rgba(255,70,55,${pulse})`; mctx.lineWidth = 3.5*dpr;
-      mctx.beginPath(); mctx.arc(x+cellPx/2,y+cellPx/2,cellPx*0.44,0,7); mctx.stroke();
-      const votes = state.targetVotes[cell.id] || 0;
-      for (let i=0;i<Math.min(votes,5);i++){
-        mctx.fillStyle = '#FFE08A';
-        mctx.beginPath(); mctx.arc(x+cellPx*0.18+i*cellPx*0.16, y+cellPx*0.88, cellPx*0.07, 0, 7); mctx.fill();
-      }
-    }
-    if (state.you.targetCell === cell.id){
-      mctx.strokeStyle = '#FFC83D'; mctx.lineWidth = 4*dpr;
-      mctx.beginPath(); mctx.arc(x+cellPx/2,y+cellPx/2,cellPx*0.47,0,7); mctx.stroke();
+    if (state.phase==='report'){
+      const ew=cellPx*(b.success?1.25:.8)*(1+Math.sin(now/90)*.07);
+      if (IMG.explosion.complete) mctx2.drawImage(IMG.explosion, x2-ew/2, y2-ew/2, ew, ew*.93);
     }
   }
-  // thanh thu do ve sau cung, to hon o dat
-  for (const {cell,x,y} of castles){
-    const nation = nationByTable[cell.capitalOf];
-    const cw = cellPx*1.55, chh = cw*0.75;
-    if (castleImg.complete && castleImg.naturalWidth){
-      mctx.drawImage(castleImg, x+cellPx/2-cw/2, y+cellPx*0.92-chh, cw, chh);
-    }
-    // vong mau nuoc + so ban
-    mctx.fillStyle = nation ? nation.color : '#888';
-    mctx.beginPath(); mctx.arc(x+cellPx*.82,y+cellPx*.2,cellPx*.21,0,7); mctx.fill();
-    mctx.strokeStyle='#fff'; mctx.lineWidth=2*dpr; mctx.stroke();
-    mctx.font=`700 ${cellPx*.26}px Oswald, system-ui`; mctx.textAlign='center'; mctx.textBaseline='middle';
-    mctx.fillStyle='#fff'; mctx.fillText(String(cell.capitalOf),x+cellPx*.82,y+cellPx*.21);
-    // doi linh quanh thanh
-    if (nation) for(let i=0;i<4;i++){
-      drawSoldier(mctx, x+cellPx*(.14+i*.24), y+cellPx*.9, cellPx*.13, nation.color, now/150+i*1.7+cell.id);
-    }
-  }
-  // mui ten hanh quan + linh di chuyen
-  const cap = state.cells[state.nation.capitalCell];
-  if (cap && state.you.targetCell !== null && pos[cap.id] && pos[state.you.targetCell]){
-    const a = pos[cap.id], b = pos[state.you.targetCell];
-    const grad = mctx.createLinearGradient(a.x,a.y,b.x,b.y);
-    grad.addColorStop(0,'rgba(255,200,61,.25)'); grad.addColorStop(1,'rgba(255,70,55,.95)');
-    mctx.strokeStyle = grad; mctx.lineWidth = cellPx*.16; mctx.lineCap='round';
-    mctx.beginPath(); mctx.moveTo(a.x,a.y); mctx.lineTo(b.x,b.y); mctx.stroke();
-    const ang = Math.atan2(b.y-a.y,b.x-a.x);
-    mctx.fillStyle='rgba(255,70,55,.95)';
-    mctx.beginPath();
-    mctx.moveTo(b.x+Math.cos(ang)*cellPx*.3,b.y+Math.sin(ang)*cellPx*.3);
-    mctx.lineTo(b.x+Math.cos(ang+2.5)*cellPx*.3,b.y+Math.sin(ang+2.5)*cellPx*.3);
-    mctx.lineTo(b.x+Math.cos(ang-2.5)*cellPx*.3,b.y+Math.sin(ang-2.5)*cellPx*.3);
-    mctx.closePath(); mctx.fill();
-    for(let i=0;i<6;i++){
-      const t=((now/1400)+i/6)%1;
-      drawSoldier(mctx,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,cellPx*.15,state.nation.color,now/110+i*2);
-    }
-  }
-  drawLocator(startX, startY);
+  drawLocator(sx, sy);
 }
 function drawLocator(startX, startY){
   const c = $('locator'), ctx = c.getContext('2d');
@@ -390,7 +429,7 @@ function render(m){
     camX = Math.max(3, Math.min(m.mapW-4, cap.x)); camY = Math.max(2, Math.min(m.mapH-3, cap.y));
   }
   $('flag').style.background = n.color;
-  $('flagSym').textContent = SYMBOLS[n.symbol] || '★';
+  $('flagSym').innerHTML = crestSvg(n.symbol);
   $('flagNum').textContent = n.table;
   const hungry = n.food < Math.ceil(n.troops/12);
   const stats = [
@@ -413,7 +452,7 @@ function render(m){
     const shields = target.strength && target.strength.label==='Rất mạnh' ? 3
       : target.strength && target.strength.label==='Mạnh' ? 3
       : target.strength && target.strength.label==='Trung bình' ? 2 : 1;
-    $('powDef').textContent = '🛡'.repeat(shields);
+    $('powDef').textContent = ['?','??','???'][shields-1] || '?';
     $('powerDef').classList.add('fog');
     $('powerAtk').style.width = (shields===1?62:shields===2?50:38)+'%';
   } else {
@@ -432,24 +471,23 @@ function render(m){
         <div class="crew">${dots}<b>${count}</b></div></button>`;
     }).join('');
   };
-  buildRow($('mrow1'), MISSIONS.slice(0,4));
-  buildRow($('mrow2'), MISSIONS.slice(4));
+  buildRow($('mrow1'), MISSIONS);
   document.querySelectorAll('.mission').forEach(el=>{
     el.onclick = () => { if (state.phase!=='planning') return; state.you.mission = el.dataset.mission; sendOrder(); render(state); };
   });
   $('missions').classList.toggle('locked', m.phase!=='planning');
-  // chien bao chi icon + so, khong cau chu
   if (m.phase==='report' && m.report && m.report.length){
     const mine = m.report.find(r=>r.includes(`Bàn ${n.table}`));
-    const icon = !mine ? '🕊' : mine.includes('xóa sổ') ? '💥' : mine.includes('chiếm') ? '⚔️🏆'
-      : mine.includes('đẩy lui') ? '🛡' : mine.includes('liên minh') ? '🤝' : mine.includes('thiếu lương') ? '🍞⚠️' : '⚔️';
     const nums = mine ? (mine.match(/công (\d+) [>≤] thủ (\d+)/) || []) : [];
-    $('reportLine').textContent = nums.length ? `${icon}  ${nums[1]} ⚔ ${nums[2]}` : icon;
-    $('reportLine').style.fontSize = '24px';
+    const win = mine && (mine.includes('chiếm') || mine.includes('xóa sổ'));
+    $('reportLine').textContent = nums.length ? `${nums[1]} — ${nums[2]}` : (win ? 'THẮNG' : mine && mine.includes('liên minh') ? 'LIÊN MINH' : '—');
+    $('reportLine').style.color = win ? '#FFE08A' : '#FF8A80';
+    $('reportLine').style.fontSize = '30px';
     $('reportLine').style.display = 'block';
   } else if (!n.alive){
-    $('reportLine').textContent = '💀';
-    $('reportLine').style.fontSize = '30px';
+    $('reportLine').textContent = 'BỊ XÓA SỔ';
+    $('reportLine').style.color = '#FF8A80';
+    $('reportLine').style.fontSize = '24px';
     $('reportLine').style.display = 'block';
   } else $('reportLine').style.display = 'none';
 }
@@ -480,9 +518,9 @@ function connect(){
     else if (m.t==='finished'){
       $('winnerLine').textContent = m.winner ? `${m.winner.name} THẮNG!` : 'KẾT THÚC';
       $('winnerList').innerHTML = (m.ranking||[]).slice(0,5).map((n,i)=>
-        `<div>${['🥇','🥈','🥉','4.','5.'][i]} <b>${n.name}</b> · 🗺 ${n.territory} · ⚔ ${n.troops}${n.alive?'':' 💀'}</div>`).join('');
+        `<div>${i+1}. <b>${n.name}</b> · ${n.territory} đất · ${n.troops} quân${n.alive?'':' · bị xóa sổ'}</div>`).join('');
       if (m.topPlayers && m.topPlayers[0])
-        $('mvpLine').textContent = `🎖 ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table} · ⭐ ${m.topPlayers[0].score}`;
+        $('mvpLine').textContent = `Tướng giỏi nhất: ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table} · ${m.topPlayers[0].score} điểm`;
       $('finished').style.display='flex';
     }
   };

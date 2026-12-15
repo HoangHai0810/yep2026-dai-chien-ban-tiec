@@ -3,235 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đại Chiến Bàn Tiệc — Bản đồ chiến tranh</title>
+<title>Đại Chiến Bàn Tiệc — LED</title>
 <style>
-  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 35% -10%,#241a33,#0C0A12 58%,#07060B);color:#F6EFDD;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  #wrap{position:relative;height:100dvh;padding:10px}
-  main{display:flex;flex-direction:column;min-width:0;height:100%}
-  aside{position:absolute;right:18px;top:74px;width:218px;z-index:5}
-  h1{margin:0;font-size:35px} h1 span{background:linear-gradient(90deg,#FF5A4F,#FFC83D);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #sub{opacity:.88;font-size:16px;margin:3px 0 9px}
-  #banner{text-align:center;font-size:25px;font-weight:900;background:linear-gradient(90deg,rgba(200,32,47,.32),rgba(217,154,30,.26));border:2px solid rgba(255,200,61,.55);border-radius:17px;padding:10px 14px;min-height:58px;display:flex;align-items:center;justify-content:center}
-  #mapBox{flex:1;min-height:0;position:relative;margin-top:0;background:rgba(7,6,11,.72);border:1px solid rgba(255,200,61,.32);border-radius:20px;overflow:hidden}
-  canvas{position:absolute;inset:0;width:100%;height:100%}
-  .panel{background:rgba(21,18,31,.85);border:1px solid rgba(255,200,61,.3);border-radius:18px;padding:11px 16px;margin-bottom:10px}
-  .panel h2{margin:0 0 7px;font-size:15.5px;letter-spacing:.05em}
-  .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;align-items:center}
-  .row:last-child{border-bottom:0}.row b{font-size:17px}
-  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
-  #report{font-size:13.5px;line-height:1.55;max-height:238px;overflow:hidden}
-  #joinUrl{font-size:15px;opacity:.88;word-break:break-all;line-height:1.5}
-  @media(max-width:1000px){#wrap{grid-template-columns:1fr;overflow:auto}}
-  #topBar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:6}
-  .chip{background:rgba(7,6,11,.78);border:2px solid rgba(255,200,61,.65);border-radius:999px;padding:7px 18px;font-size:21px;font-weight:800}
-  .chip.big{font-size:27px;padding:7px 26px}
-  #banner{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;font-size:30px;font-weight:900;background:rgba(7,6,11,.72);border:2px solid rgba(255,200,61,.6);border-radius:999px;padding:8px 28px;display:none;white-space:nowrap}
-  .panel{background:rgba(7,6,11,.72)!important}
-  .row{font-size:17px!important}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#14100c;color:#f5ecd7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #wrap{position:relative;height:100dvh}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #topBar{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:6;align-items:center}
+  .chip{background:rgba(16,12,8,.82);border:2px solid rgba(255,200,61,.7);border-radius:999px;padding:6px 20px;font-size:22px;font-weight:900;letter-spacing:.04em}
+  .chip.big{font-size:30px;padding:6px 30px}
+  .chip svg{vertical-align:-4px}
+  #ranking{position:absolute;right:16px;top:78px;z-index:6;background:rgba(16,12,8,.78);border:2px solid rgba(255,200,61,.45);border-radius:16px;padding:10px 14px;min-width:196px}
+  .row{display:flex;justify-content:space-between;gap:14px;font-size:18px;font-weight:800;padding:3px 0;align-items:center}
+  .dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid rgba(255,255,255,.7)}
+  #banner{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;font-size:34px;font-weight:900;background:rgba(16,12,8,.8);border:2px solid rgba(255,200,61,.65);border-radius:999px;padding:8px 34px;display:none;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <main>
-    <div id="mapBox"><canvas id="cv"></canvas>
-      <div id="topBar">
-        <div class="chip">👑 <b id="alive">0</b></div>
-        <div class="chip big">⏱ <b id="clock">--</b></div>
-        <div class="chip">⚔ <b id="roundLine">1/10</b></div>
-      </div>
-      <div id="banner"></div>
-    </div>
-  </main>
-  <aside>
-    <div class="panel"><div id="ranking"></div></div>
-  </aside>
+  <canvas id="cv"></canvas>
+  <div id="topBar">
+    <div class="chip"><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffc83d"><path d="M3 18h18l-1.5-9L14 13l-2-7-2 7-5.5-4z"/></svg> <b id="alive">0</b></div>
+    <div class="chip big" id="clock">--</div>
+    <div class="chip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffc83d" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l13 13M20 4L7 17M4 15v5h5M20 15v5h-5"/></svg> <b id="roundLine">1/10</b></div>
+  </div>
+  <div id="ranking"></div>
+  <div id="banner"></div>
 </div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 let mapData = null, battles = [], phaseEndsAt = 0, phase = 'lobby', round = 1, maxRounds = 10;
-const TERRAIN_COLOR = { plain: '#33512b', forest: '#1d4028', river: '#1d4258', mountain: '#453d36' };
-const TERRAIN_ICON = { plain: '🌾', forest: '🌲', river: '🌊', mountain: '⛰' };
-const groundImg = new Image(); groundImg.src = 'assets/ground.jpg';
-const castleImg = new Image(); castleImg.src = 'assets/castle.png';
-function hashCell(x,y){ let h=(x*374761393)^(y*668265263); h=(h^(h>>13))*1274126177; return ((h^(h>>16))>>>0)/4294967295; }
-function drawTree(ctx,x,y,r){
-  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.25,y+r*.75,r*.85,r*.32,0,0,7); ctx.fill();
-  ctx.fillStyle='#5b3c20'; ctx.fillRect(x-r*.09,y+r*.25,r*.18,r*.5);
-  for(const [dx,dy,rr,c] of [[0,-.25,.62,'#1e5c2e'],[-.35,.05,.45,'#276b36'],[.35,.05,.45,'#2f7d3e'],[0,.18,.5,'#35914a']]){
-    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x+dx*r,y+dy*r,rr*r,0,7); ctx.fill();
+const IMG = {};
+for (const n of ['ground','castle','soldier','explosion','trees','mountain','tower','tent']){
+  IMG[n] = new Image();
+  IMG[n].src = 'assets/' + n + (n === 'ground' ? '.jpg' : '.png');
+}
+function hueOf(hex){
+  const r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); if (mx===mn) return 0;
+  const d=mx-mn; let h;
+  if (mx===r) h=((g-b)/d)%6; else if (mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+  return Math.round(h*60);
+}
+const _tintCache = {};
+function tinted(ctx, img, x, y, w, h, color, baseHue){
+  if (!img.complete || !img.naturalWidth) return;
+  const rot = ((hueOf(color) - baseHue) % 360 + 360) % 360;
+  if (rot <= 12 || rot >= 348){ ctx.drawImage(img, x, y, w, h); return; }
+  const key = img.src + '|' + color;
+  let c = _tintCache[key];
+  if (!c){
+    c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    g.filter = `hue-rotate(${rot}deg) saturate(1.15)`;
+    g.drawImage(img, 0, 0);
+    _tintCache[key] = c;
   }
-  ctx.fillStyle='rgba(255,240,180,.35)'; ctx.beginPath(); ctx.arc(x-r*.2,y-r*.45,r*.22,0,7); ctx.fill();
+  ctx.drawImage(c, x, y, w, h);
 }
-function drawMountain(ctx,x,y,r){
-  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.2,y+r*.7,r*.95,r*.3,0,0,7); ctx.fill();
-  ctx.fillStyle='#6b6259'; ctx.beginPath(); ctx.moveTo(x-r*.85,y+r*.7); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#8a7f73'; ctx.beginPath(); ctx.moveTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.lineTo(x+r*.1,y+r*.7); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(x-r*.28,y-r*.38); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.28,y-r*.38); ctx.lineTo(x+r*.1,y-r*.5); ctx.lineTo(x,y-r*.34); ctx.lineTo(x-r*.12,y-r*.52); ctx.closePath(); ctx.fill();
-}
-function drawSoldier(ctx,x,y,r,color,bob){
-  const yy=y+Math.sin(bob)*r*.12;
-  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,yy+r*.85,r*.62,r*.22,0,0,7); ctx.fill();
-  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,yy+r*.28,r*.52,0,7); ctx.fill();
-  ctx.fillStyle='#e8b98a'; ctx.beginPath(); ctx.arc(x,yy-r*.32,r*.38,0,7); ctx.fill();
-  ctx.fillStyle='#9aa7b8'; ctx.beginPath(); ctx.arc(x,yy-r*.42,r*.42,Math.PI,0); ctx.fill();
-  ctx.fillRect(x-r*.42,yy-r*.46,r*.84,r*.14);
-  ctx.strokeStyle='#d7dee8'; ctx.lineWidth=Math.max(1.2,r*.16); ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(x+r*.5,yy+r*.1); ctx.lineTo(x+r*.85,yy-r*.55); ctx.stroke();
-}
+function seeded(n){ let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 
-const cv = $('cv'), ctx = cv.getContext('2d');
-function resize() {
-  const r = cv.parentElement.getBoundingClientRect();
-  cv.width = Math.max(300, r.width * devicePixelRatio);
-  cv.height = Math.max(300, r.height * devicePixelRatio);
-}
-addEventListener('resize', resize); resize();
+function draw(now){
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  ctx.clearRect(0,0,W,H);
+  if (IMG.ground.complete && IMG.ground.naturalWidth){
+    const s = Math.max(W / IMG.ground.naturalWidth, H / IMG.ground.naturalHeight);
+    const gw = IMG.ground.naturalWidth * s, gh = IMG.ground.naturalHeight * s;
+    ctx.drawImage(IMG.ground, (W-gw)/2, (H-gh)/2, gw, gh);
+  } else { ctx.fillStyle = '#8a6f4d'; ctx.fillRect(0,0,W,H); }
+  if (!mapData){ requestAnimationFrame(draw); return; }
+  const cols = mapData.mapW, rows = mapData.mapH, cells = mapData.cells, nations = mapData.nations;
+  const cw = W / cols, ch = H / rows, cell = Math.min(cw, ch);
+  const cx = c => (c.x + .5) * cw, cy = c => (c.y + .5) * ch;
+  const byTable = {}; nations.forEach(n => byTable[n.table] = n);
 
-function draw(now) {
-  const W = cv.width, H = cv.height;
-  ctx.clearRect(0, 0, W, H);
-  if (groundImg.complete && groundImg.naturalWidth){
-    const sc = Math.max(W/groundImg.naturalWidth, H/groundImg.naturalHeight);
-    ctx.drawImage(groundImg,(W-groundImg.naturalWidth*sc)/2,(H-groundImg.naturalHeight*sc)/2,groundImg.naturalWidth*sc,groundImg.naturalHeight*sc);
-    ctx.fillStyle='rgba(20,14,8,.18)'; ctx.fillRect(0,0,W,H);
+  // song: dai nuoc uon qua cac o song
+  ctx.lineCap = 'round';
+  for (const c of cells){
+    if (c.terrain !== 'river') continue;
+    ctx.strokeStyle = 'rgba(64,140,190,.75)'; ctx.lineWidth = cell * .34;
+    ctx.beginPath();
+    ctx.moveTo(cx(c) - cw * .55, cy(c) + Math.sin(c.x) * ch * .12);
+    ctx.quadraticCurveTo(cx(c), cy(c) - ch * .18, cx(c) + cw * .55, cy(c) + Math.cos(c.y) * ch * .12);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(190,230,255,.5)'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const off = Math.sin(now/500 + c.x) * 4;
+    ctx.moveTo(cx(c) - cw * .3, cy(c) + off); ctx.lineTo(cx(c) + cw * .3, cy(c) - off);
+    ctx.stroke();
   }
-  if (mapData) {
-    const { mapW, mapH, cells, nations } = mapData;
-    const cw = W / mapW, ch = H / mapH;
-    const cellPx = Math.min(cw, ch);
-    const nationByTable = Object.fromEntries(nations.map(n => [n.table, n]));
-    const castles = [];
-    for (const cell of cells) {
-      const x = cell.x * cw, y = cell.y * ch;
-      const tint = {plain:'rgba(120,160,60,.16)',forest:'rgba(20,80,40,.30)',river:'rgba(30,110,180,.42)',mountain:'rgba(90,80,70,.26)'}[cell.terrain];
-      ctx.fillStyle = tint; ctx.fillRect(x, y, cw, ch);
-      if (cell.owner !== null && nationByTable[cell.owner]) {
-        ctx.globalAlpha = cell.capitalOf ? 0.30 : 0.40;
-        ctx.fillStyle = nationByTable[cell.owner].color;
-        ctx.fillRect(x, y, cw, ch);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = nationByTable[cell.owner].color; ctx.lineWidth = 2;
-        ctx.strokeRect(x+1, y+1, cw-2, ch-2);
-      } else {
-        ctx.strokeStyle = 'rgba(60,45,25,.30)'; ctx.lineWidth = 1;
-        ctx.strokeRect(x+.5, y+.5, cw-1, ch-1);
-      }
-      const rnd = hashCell(cell.x, cell.y);
-      if (cell.terrain==='forest'){
-        drawTree(ctx,x+cw*.32,y+ch*.42,cellPx*.34);
-        drawTree(ctx,x+cw*.68,y+ch*.62,cellPx*.28);
-        if (rnd>.5) drawTree(ctx,x+cw*.55,y+ch*.3,cellPx*.22);
-      } else if (cell.terrain==='mountain'){
-        drawMountain(ctx,x+cw/2,y+ch/2,cellPx*.46);
-      } else if (cell.terrain==='river'){
-        ctx.strokeStyle='rgba(160,220,255,.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
-        for(let i=0;i<3;i++){
-          const yy=y+ch*(.3+i*.22), off=Math.sin(now/500+i+cell.x)*cw*.05;
-          ctx.beginPath(); ctx.moveTo(x+cw*.18+off,yy);
-          ctx.quadraticCurveTo(x+cw*.5,yy-ch*.09,x+cw*.82+off,yy); ctx.stroke();
-        }
-      } else if (rnd>.74){
-        drawTree(ctx,x+cw*.72,y+ch*.68,cellPx*.2);
-      }
-      if (cell.capitalOf) castles.push({cell,x,y});
-      else if (cell.owner !== null && nationByTable[cell.owner]){
-        const col = nationByTable[cell.owner].color;
-        ctx.strokeStyle='#4a3220'; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.moveTo(x+cw*.5,y+ch*.74); ctx.lineTo(x+cw*.5,y+ch*.3); ctx.stroke();
-        ctx.fillStyle=col; ctx.beginPath();
-        ctx.moveTo(x+cw*.5,y+ch*.3); ctx.lineTo(x+cw*.8,y+ch*.4); ctx.lineTo(x+cw*.5,y+ch*.52);
-        ctx.closePath(); ctx.fill();
-        drawSoldier(ctx,x+cw*.28,y+ch*.72,cellPx*.15,col,now/160+cell.x*2+cell.y);
-        drawSoldier(ctx,x+cw*.52,y+ch*.8,cellPx*.15,col,now/160+cell.x+cell.y*3);
-        drawSoldier(ctx,x+cw*.74,y+ch*.7,cellPx*.15,col,now/160+cell.x*3+cell.y);
+  // lanh tho: vet mau mem quanh dat chiem, khong o vuong
+  for (const c of cells){
+    if (!c.owner) continue;
+    const n = byTable[c.owner]; if (!n) continue;
+    const r = cell * (c.capitalOf ? 1.05 : .78);
+    const g = ctx.createRadialGradient(cx(c), cy(c), r * .1, cx(c), cy(c), r);
+    g.addColorStop(0, n.color + '66'); g.addColorStop(.75, n.color + '33'); g.addColorStop(1, n.color + '00');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx(c), cy(c), r, r * .72, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // duong mon tu thu do ra dat chiem
+  for (const c of cells){
+    if (!c.owner || c.capitalOf) continue;
+    const cap = cells.find(o => o.capitalOf === c.owner); if (!cap) continue;
+    ctx.strokeStyle = 'rgba(210,180,130,.4)'; ctx.lineWidth = 5; ctx.setLineDash([9,7]);
+    ctx.beginPath(); ctx.moveTo(cx(cap), cy(cap));
+    ctx.quadraticCurveTo((cx(cap)+cx(c))/2, (cy(cap)+cy(c))/2 - 14, cx(c), cy(c)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // dia hinh: cay, nui, bui co
+  for (const c of cells){
+    const jx = (seeded(c.id * 3 + 1) - .5) * cw * .3, jy = (seeded(c.id * 3 + 2) - .5) * ch * .25;
+    if (c.terrain === 'forest' && !c.capitalOf){
+      const w = cell * 1.05;
+      if (IMG.trees.complete) ctx.drawImage(IMG.trees, cx(c) - w/2 + jx, cy(c) - w * .82 + jy, w, w * 1.16);
+    } else if (c.terrain === 'mountain'){
+      const w = cell * 1.1;
+      if (IMG.mountain.complete) ctx.drawImage(IMG.mountain, cx(c) - w/2 + jx, cy(c) - w * .5 + jy, w, w * .72);
+    } else if (!c.owner && seeded(c.id) > .72){
+      ctx.fillStyle = 'rgba(90,110,60,.55)';
+      for (let i = 0; i < 5; i++){
+        ctx.beginPath();
+        ctx.ellipse(cx(c) + (seeded(c.id+i)-.5)*cw*.6, cy(c) + (seeded(c.id+i+9)-.5)*ch*.5, 9, 5, 0, 0, Math.PI*2);
+        ctx.fill();
       }
     }
-    for (const {cell,x,y} of castles){
-      const nation = nationByTable[cell.capitalOf];
-      const w2 = cw*1.6, h2 = w2*0.75;
-      if (castleImg.complete && castleImg.naturalWidth){
-        ctx.drawImage(castleImg, x+cw/2-w2/2, y+ch*0.95-h2, w2, h2);
-      }
-      ctx.fillStyle = nation ? nation.color : '#888';
-      ctx.beginPath(); ctx.arc(x+cw*.84,y+ch*.2,cellPx*.22,0,7); ctx.fill();
-      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
-      ctx.font=`700 ${cellPx*.27}px Oswald, system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillStyle='#fff'; ctx.fillText(String(cell.capitalOf),x+cw*.84,y+ch*.21);
-      if (nation) for(let i=0;i<14;i++){
-        const row = Math.floor(i/7), col = i%7;
-        drawSoldier(ctx, x+cw*(.02+col*.16), y+ch*(.86+row*.13), cellPx*.105, nation.color, now/150+i*1.7+cell.id);
+  }
+  // dat chiem: thap canh / trai linh + linh gac
+  for (const c of cells){
+    if (!c.owner || c.capitalOf) continue;
+    const n = byTable[c.owner]; if (!n) continue;
+    const img = c.terrain === 'forest' ? IMG.tent : IMG.tower;
+    const w = cell * .62;
+    if (img.complete && img.naturalWidth){
+      const h = w * img.naturalHeight / img.naturalWidth;
+      tinted(ctx, img, cx(c) - w/2, cy(c) - h * .78, w, h, n.color, 0);
+    }
+    for (let i = 0; i < 4; i++){
+      const sx = cx(c) + (i - 1.5) * cell * .17, sy = cy(c) + ch * .24 + Math.sin(now/170 + i * 1.6 + c.id) * 2;
+      const sw = cell * .17;
+      tinted(ctx, IMG.soldier, sx - sw/2, sy - sw * 1.32, sw, sw * 1.32, n.color, 212);
+    }
+  }
+  // thu do: thanh lon + doan quan + the so
+  for (const c of cells){
+    if (!c.capitalOf) continue;
+    const n = byTable[c.capitalOf]; if (!n) continue;
+    const dead = !n.alive;
+    const w = cell * 1.5;
+    ctx.save();
+    if (dead) ctx.filter = 'grayscale(1) brightness(.55)';
+    if (IMG.castle.complete && IMG.castle.naturalWidth){
+      const h = w * IMG.castle.naturalHeight / IMG.castle.naturalWidth;
+      if (!dead) tinted(ctx, IMG.castle, cx(c) - w/2, cy(c) - h * .72, w, h, n.color, 212);
+      else ctx.drawImage(IMG.castle, cx(c) - w/2, cy(c) - h * .72, w, h);
+    }
+    ctx.restore();
+    if (!dead){
+      const count = 16;
+      for (let i = 0; i < count; i++){
+        const row = Math.floor(i / 8), col = i % 8;
+        const sx = cx(c) + (col - 3.5) * cell * .155 + (row ? cell * .07 : 0);
+        const sy = cy(c) + ch * (.34 + row * .17) + Math.sin(now/150 + i * 1.4 + c.id) * 2.2;
+        const sw = cell * .185;
+        tinted(ctx, IMG.soldier, sx - sw/2, sy - sw * 1.32, sw, sw * 1.32, n.color, 212);
       }
     }
-    for (const b of battles) {
-      const from = cells[b.fromCell], to = cells[b.toCell];
-      if (!from || !to) continue;
-      const x1 = (from.x + 0.5) * cw, y1 = (from.y + 0.5) * ch;
-      const x2 = (to.x + 0.5) * cw, y2 = (to.y + 0.5) * ch;
-      const atkNation = nationByTable[b.fromTable];
-      const grad = ctx.createLinearGradient(x1,y1,x2,y2);
-      grad.addColorStop(0,'rgba(255,200,61,.20)');
-      grad.addColorStop(1, b.success ? 'rgba(255,70,55,.95)' : 'rgba(125,211,252,.9)');
-      ctx.strokeStyle = grad; ctx.lineWidth = cellPx*.17; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-      const ang = Math.atan2(y2-y1,x2-x1);
-      ctx.fillStyle = b.success ? 'rgba(255,70,55,.95)' : 'rgba(125,211,252,.95)';
-      ctx.beginPath();
-      ctx.moveTo(x2+Math.cos(ang)*cellPx*.32,y2+Math.sin(ang)*cellPx*.32);
-      ctx.lineTo(x2+Math.cos(ang+2.5)*cellPx*.32,y2+Math.sin(ang+2.5)*cellPx*.32);
-      ctx.lineTo(x2+Math.cos(ang-2.5)*cellPx*.32,y2+Math.sin(ang-2.5)*cellPx*.32);
-      ctx.closePath(); ctx.fill();
-      if (atkNation) for(let i=0;i<7;i++){
-        const t=((now/1500)+i/7)%1;
-        drawSoldier(ctx,x1+(x2-x1)*t,y1+(y2-y1)*t,cellPx*.15,atkNation.color,now/110+i*2);
-      }
-      ctx.font = `${cellPx*0.66}px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle';
-      const boom = 1 + Math.sin(now/160)*0.14;
-      ctx.save(); ctx.translate(x2,y2); ctx.scale(boom,boom);
-      ctx.fillText(b.success ? '💥' : '🛡', 0, 0);
-      ctx.restore();
+    // the so ban tren thanh, kieu game mau
+    const label = String(c.capitalOf);
+    ctx.font = `900 ${Math.max(15, cell * .24)}px system-ui`;
+    const tw = ctx.measureText(label).width + 16;
+    const tx = cx(c) + w * .18, ty = cy(c) - ch * .62;
+    ctx.fillStyle = dead ? 'rgba(40,36,32,.9)' : '#f3e5c3';
+    ctx.strokeStyle = dead ? '#555' : n.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(tx, ty, tw, cell * .34, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = dead ? '#999' : '#2a1d10';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, tx + tw/2, ty + cell * .175);
+  }
+  // mui ten tan cong lon ban trong + quan hanh quan + no
+  for (const b of battles){
+    const from = cells.find(c => c.capitalOf === b.from);
+    const to = cells[b.to]; if (!from || !to) continue;
+    const n = byTable[b.from]; const col = n ? n.color : '#ff5a3c';
+    const x1 = cx(from), y1 = cy(from), x2 = cx(to), y2 = cy(to);
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    ctx.save();
+    ctx.translate(x1, y1); ctx.rotate(ang);
+    const grad = ctx.createLinearGradient(0, 0, len, 0);
+    grad.addColorStop(0, col + '22'); grad.addColorStop(1, col + 'cc');
+    ctx.fillStyle = grad;
+    const aw = cell * .3;
+    ctx.beginPath();
+    ctx.moveTo(cell * .3, -aw * .55); ctx.lineTo(len - cell * .42, -aw * .55);
+    ctx.lineTo(len - cell * .42, -aw); ctx.lineTo(len - cell * .05, 0);
+    ctx.lineTo(len - cell * .42, aw); ctx.lineTo(len - cell * .42, aw * .55);
+    ctx.lineTo(cell * .3, aw * .55); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    for (let i = 0; i < 6; i++){
+      const t = ((now / 1400) + i / 6) % 1;
+      const sx = x1 + (x2 - x1) * t, sy = y1 + (y2 - y1) * t + Math.sin(now/140 + i) * 3;
+      const sw = cell * .2;
+      tinted(ctx, IMG.soldier, sx - sw/2, sy - sw * 1.32, sw, sw * 1.32, col, 212);
+    }
+    if (phase === 'report'){
+      const ew = cell * (b.success ? 1.25 : .8) * (1 + Math.sin(now/90) * .07);
+      if (IMG.explosion.complete) ctx.drawImage(IMG.explosion, x2 - ew/2, y2 - ew/2, ew, ew * .93);
     }
   }
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
+
+const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+ws.onopen = () => ws.send(JSON.stringify({ t: 'spectate' }));
+ws.onmessage = ev => {
+  const m = JSON.parse(ev.data);
+  if (m.t === 'summary'){
+    phase = m.phase; round = m.round; maxRounds = m.maxRounds;
+    phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
+    mapData = m; battles = m.battles || [];
+    $('alive').textContent = m.aliveNations;
+    $('roundLine').textContent = `${m.round}/${m.maxRounds}`;
+    $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
+      `<div class="row"><span>${i + 1}. <span class="dot" style="background:${n.color}"></span><b>${n.table}</b></span><span>${n.territory} · ${n.score}</span></div>`).join('');
+    const bEl = $('banner');
+    if (m.phase === 'report' && m.battles && m.battles.length){
+      const wins = m.battles.filter(b => b.success).length;
+      bEl.textContent = `${wins} — ${m.battles.length - wins}`;
+      bEl.style.display = 'block';
+    } else bEl.style.display = 'none';
+  } else if (m.t === 'finished'){
+    phase = 'finished'; battles = m.battles || battles;
+    if (m.cells) mapData = m;
+    const bEl = $('banner');
+    bEl.textContent = m.winner ? `#${m.winner.table}` : '';
+    bEl.style.display = m.winner ? 'block' : 'none';
+    $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
+      `<div class="row"><span>${i + 1}. <span class="dot" style="background:${n.color}"></span><b>${n.table}</b></span><span>${n.territory} · ${n.score}</span></div>`).join('');
+  }
+};
 setInterval(() => {
   if (!phaseEndsAt) return;
   const sec = Math.max(0, Math.ceil((phaseEndsAt - Date.now()) / 1000));
-  $('clock').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-}, 250);
-
-function connect() {
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(`${proto}//${location.host}`);
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'spectate' }));
-  ws.onmessage = ev => {
-    const m = JSON.parse(ev.data);
-    if (m.t === 'summary' && m.cells) {
-      mapData = m; battles = m.battles || [];
-      phase = m.phase; round = m.round; maxRounds = m.maxRounds;
-      phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
-      $('alive').textContent = m.aliveNations;
-      $('roundLine').textContent = `${round}/${maxRounds}`;
-      const bEl = $('banner');
-      if (phase === 'report' && m.battles && m.battles.length){
-        const wins = m.battles.filter(b=>b.success).length;
-        bEl.textContent = `💥 ${wins}   🛡 ${m.battles.length-wins}`;
-        bEl.style.display = 'block';
-      } else if (phase === 'lobby'){ bEl.textContent = '🎪'; bEl.style.display='block'; }
-      else bEl.style.display = 'none';
-      $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
-        `<div class="row"><span>${['🥇','🥈','🥉','4','5','6','7','8'][i]} <span class="dot" style="background:${n.color}"></span><b>${n.table}</b> 🗺${n.territory} ⚔${n.troops}</span><b>${n.score}</b></div>`).join('');
-    }
-    if (m.t === 'finished') {
-      const bEl = $('banner');
-      bEl.textContent = m.winner ? `🏆 ${m.winner.table} · 🗺 ${m.winner.territory}` : '🏆';
-      bEl.style.display = 'block';
-    }
-  };
-  ws.onclose = () => setTimeout(connect, 1500);
-}
-connect();
+  $('clock').textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+}, 200);
 </script>
 </body>
 </html>
