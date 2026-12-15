@@ -7,10 +7,11 @@ Trạng thái mỗi người chỉ là 4 thẻ hàng, 1 combo bí mật và đi�
 | Luồng dữ liệu | Tần suất | Kích thước |
 |---|---|---|
 | Lời mời đổi đồ / kết quả (chỉ 2 người liên quan) | theo giao dịch | ~300 byte |
-| Bảng giá + xếp hạng tóm tắt cho mọi người | 1Hz | ~1,5 KB |
+| Tóm tắt nhẹ cho điện thoại (đồng hồ + hệ số giá) | 1Hz | ~0,2 KB |
+| Bảng giá + xếp hạng đầy đủ | 1Hz | chỉ gửi cho màn hình sân khấu |
 | Sự kiện thị trường / khách vàng | vài lần mỗi ván | ~200 byte |
 
-Mỗi điện thoại nhận khoảng **1–2 KB/giây** kể cả lúc chợ đông nhất. Một tiến trình Node duy nhất xử lý 1.000 gian hàng rất nhẹ; giao dịch là thao tác nguyên tử trên server nên không nhân bản thẻ được.
+Load test 1.000 client cùng máy (đổi đồ liên tục, nhanh hơn người thật nhiều lần) đo được **~1,3 KB/giây mỗi điện thoại**, ping p95 ~1ms cùng máy. Một tiến trình Node duy nhất xử lý 1.000 gian hàng rất nhẹ; giao dịch là thao tác nguyên tử trên server nên không nhân bản thẻ được.
 
 ## Nút thắt thật: mạng + không gian hội trường
 

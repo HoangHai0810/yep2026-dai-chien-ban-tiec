@@ -52,7 +52,7 @@ Checklist ngày sự kiện: [docs/EVENT-OPS.md](docs/EVENT-OPS.md) · Kiến tr
 ## Vì sao hợp 500–1.000 người
 
 - **Càng đông càng vui:** 1.000 người là 1.000 gian hàng, món nào cũng có người giữ — phiên chợ tự cân bằng, không cần ghép trận hay xếp hàng chờ.
-- **Băng thông cực nhẹ:** chỉ có lời mời đổi đồ và bảng giá tóm tắt 1 lần/giây; mỗi điện thoại nhận khoảng 1 KB/giây.
+- **Băng thông cực nhẹ:** chỉ có lời mời đổi đồ và tóm tắt thị trường nhẹ 1 lần/giây; load test 1.000 client đổi đồ liên tục đo được khoảng 1,3 KB/giây mỗi điện thoại.
 - **Chống gian lận:** server giữ thẻ, combo và điểm; đổi đồ phải cả hai cùng xác nhận, thẻ đổi chủ nguyên tử nên không nhân bản được. Rớt mạng vào lại giữ nguyên gian hàng và điểm.
 - **Đúng chất YEP bán lẻ:** mặc cả, săn hàng, chốt đơn, khách vàng — và quan trọng nhất là mọi người phải nói chuyện với nhau, kể cả người chưa quen.
 
