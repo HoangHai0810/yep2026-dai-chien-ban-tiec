@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaic Rush — Màn hình sân khấu</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 30% -10%,#7c2d12,#0b1020 60%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #wrap{display:grid;grid-template-columns:1fr 340px;gap:22px;height:100%;padding:24px}
+  h1{margin:0 0 4px;font-size:40px} h1 span{background:linear-gradient(90deg,#ff7a1a,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #sub{opacity:.85;font-size:18px;margin-bottom:14px}
+  #mural{width:100%;height:calc(100vh - 215px);background:#111827;border:2px solid rgba(255,255,255,.2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #bar{height:16px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-top:14px}
+  #barFill{height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#facc15,#22c55e);transition:width .6s}
+  .panel{background:rgba(10,15,35,.72);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:16px 20px;margin-bottom:14px}
+  .panel h2{margin:0 0 12px;font-size:19px;letter-spacing:.06em}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:4.5px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:16px;align-items:center}
+  .row:last-child{border-bottom:0}.row b{font-size:19px}
+  #ticker{font-size:15px;line-height:1.5;min-height:66px}
+  #joinUrl{font-size:15px;opacity:.85;word-break:break-all;line-height:1.5}
+  #big{font-size:30px;font-weight:900}
+  @media(max-width:900px){#wrap{grid-template-columns:1fr;overflow:auto} #mural{height:52vh}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <main>
+    <h1>MOSAIC <span>RUSH</span> · Đoàn Xe Ánh Sáng</h1>
+    <div id="sub">Mỗi câu trả lời đúng gắn thêm một mảnh lên bức tranh chung của cả đoàn.</div>
+    <canvas id="mural" width="1600" height="1000"></canvas>
+    <div id="bar"><div id="barFill"></div></div>
+    <div id="big">0 / 1000 mảnh</div>
+  </main>
+  <aside>
+    <div class="panel"><h2>🏆 CÁ NHÂN DẪN ĐẦU</h2><div id="top"></div></div>
+    <div class="panel"><h2>🏢 PHÒNG BAN</h2><div id="depts"></div></div>
+    <div class="panel"><h2>✨ VỪA GẮN MẢNH</h2><div id="ticker">Đang chờ những mảnh đầu tiên…</div></div>
+    <div class="panel"><h2>📱 VÀO GAME</h2><div id="joinUrl"></div><div style="opacity:.75;margin-top:8px">Quét QR (MC chiếu mã QR trỏ về địa chỉ này) rồi nhập tên + phòng ban.</div></div>
+  </aside>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+$('joinUrl').textContent=location.origin+'/';
+let mural=[],cols=40,rows=25,recent=[];
+function draw(){
+  const c=$('mural'),g=c.getContext('2d'),tw=c.width/cols,th=c.height/rows;
+  g.fillStyle='#111827';g.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<mural.length;i++){
+    const x=(i%cols)*tw,y=Math.floor(i/cols)*th;
+    if(mural[i]){g.fillStyle=mural[i];g.fillRect(x+1,y+1,tw-2,th-2);}
+    else{g.strokeStyle='rgba(255,255,255,.07)';g.strokeRect(x+.5,y+.5,tw-1,th-1);}
+  }
+}
+function connect(){
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  const ws=new WebSocket(`${proto}//${location.host}`);
+  ws.onopen=()=>ws.send(JSON.stringify({t:'spectate'}));
+  ws.onmessage=ev=>{
+    const m=JSON.parse(ev.data);
+    if(m.t==='summary'){
+      cols=m.cols;rows=m.rows;
+      if(m.mural){mural=new Array(m.totalTiles).fill(null);for(const t of m.mural)mural[t.i]=t.color;}
+      for(const t of (m.recentTiles||[])){mural[t.i]=t.color;recent.unshift(t);}
+      recent=recent.slice(0,3);
+      draw();
+      $('big').textContent=`${m.filled} / ${m.totalTiles} mảnh · ${m.playersOnline} xe đang chạy`;
+      $('barFill').style.width=(m.totalTiles?m.filled/m.totalTiles*100:0)+'%';
+      $('top').innerHTML=(m.top||[]).slice(0,8).map((p,i)=>`<div class="row"><span>${['🥇','🥈','🥉','4.','5.','6.','7.','8.','9.','10.'][i]} ${p.name} <small style="opacity:.65">· ${p.dept}</small></span><b>${p.score}</b></div>`).join('')||'Chưa có người chơi';
+      $('depts').innerHTML=(m.depts||[]).map(d=>`<div class="row"><span>${d.dept} <small style="opacity:.7">(${d.players} người)</small></span><b>${d.score}</b></div>`).join('')||'—';
+      if(recent.length)$('ticker').innerHTML=recent.map(t=>`🧩 <b>${t.name}</b> (${t.dept}) vừa gắn 1 mảnh`).join('<br>');
+    }
+    if(m.t==='finished'){
+      $('sub').innerHTML='🎉 <b>BỨC TRANH HOÀN THÀNH!</b> Quán quân: <b>'+(m.top[0]?m.top[0].name:'—')+'</b> với '+(m.top[0]?m.top[0].score:0)+' mảnh.';
+    }
+  };
+  ws.onclose=()=>setTimeout(connect,1500);
+}
+connect();draw();
+</script>
+</body>
+</html>
