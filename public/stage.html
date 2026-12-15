@@ -3,63 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Người Khổng Lồ — Sân khấu</title>
+<title>Đại Chiến Bàn Tiệc — Bản đồ chiến tranh</title>
 <style>
-  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 35% -10%,#312e81,#150b2e 58%,#090514);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  #wrap{display:grid;grid-template-columns:1fr 330px;gap:20px;height:100dvh;padding:20px}
-  aside{min-height:0;overflow:hidden}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 35% -10%,#451a03,#1c0f14 58%,#0b0608);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #wrap{display:grid;grid-template-columns:1fr 340px;gap:18px;height:100dvh;padding:18px}
   main{display:flex;flex-direction:column;min-width:0;min-height:0}
-  h1{margin:0;font-size:36px} h1 span{background:linear-gradient(90deg,#f472b6,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #sub{opacity:.88;font-size:16.5px;margin:3px 0 10px}
-  #command{text-align:center;font-size:44px;font-weight:900;line-height:1.15;background:linear-gradient(90deg,rgba(219,39,119,.35),rgba(245,158,11,.28));border:2px solid rgba(250,204,21,.6);border-radius:19px;padding:13px 16px;min-height:84px;display:flex;align-items:center;justify-content:center}
-  #stageBox{flex:1;min-height:0;position:relative;margin-top:12px;background:rgba(10,6,26,.55);border:1px solid rgba(167,139,250,.3);border-radius:22px;overflow:hidden}
+  aside{min-height:0;overflow:hidden}
+  h1{margin:0;font-size:35px} h1 span{background:linear-gradient(90deg,#f87171,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #sub{opacity:.88;font-size:16px;margin:3px 0 9px}
+  #banner{text-align:center;font-size:25px;font-weight:900;background:linear-gradient(90deg,rgba(220,38,38,.35),rgba(245,158,11,.28));border:2px solid rgba(251,191,36,.55);border-radius:17px;padding:10px 14px;min-height:58px;display:flex;align-items:center;justify-content:center}
+  #mapBox{flex:1;min-height:0;position:relative;margin-top:11px;background:rgba(8,10,8,.6);border:1px solid rgba(251,191,36,.32);border-radius:20px;overflow:hidden}
   canvas{position:absolute;inset:0;width:100%;height:100%}
-  #meterRow{display:flex;align-items:center;gap:13px;margin-top:11px;font-weight:900;font-size:16px}
-  #meterBar{flex:1;height:17px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden}
-  #meterFill{height:100%;width:30%;background:linear-gradient(90deg,#38bdf8,#a855f7,#f472b6,#facc15);border-radius:99px;transition:width .35s}
-  .panel{background:rgba(20,12,44,.72);border:1px solid rgba(167,139,250,.32);border-radius:18px;padding:11px 16px;margin-bottom:10px}
+  .panel{background:rgba(32,16,12,.78);border:1px solid rgba(251,191,36,.32);border-radius:18px;padding:11px 16px;margin-bottom:10px}
   .panel h2{margin:0 0 7px;font-size:15.5px;letter-spacing:.05em}
-  .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15.5px;align-items:center}
-  .row:last-child{border-bottom:0}.row b{font-size:18px}
-  .limbRow{display:grid;grid-template-columns:104px 1fr 44px;gap:9px;align-items:center;padding:3px 0;font-size:14px;font-weight:700}
-  .bar{height:12px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .18s}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;align-items:center}
+  .row:last-child{border-bottom:0}.row b{font-size:17px}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+  #report{font-size:13.5px;line-height:1.55;max-height:238px;overflow:hidden}
   #joinUrl{font-size:15px;opacity:.88;word-break:break-all;line-height:1.5}
-  @media(max-width:1000px){#wrap{grid-template-columns:1fr;overflow:auto}#command{font-size:32px}}
+  @media(max-width:1000px){#wrap{grid-template-columns:1fr;overflow:auto}}
 </style>
 </head>
 <body>
 <div id="wrap">
   <main>
-    <h1>NGƯỜI <span>KHỔNG LỒ</span> 🤖</h1>
-    <div id="sub">Cả hội trường là một cơ thể — ngồi yên tại bàn, đúng cơ bắp của mình thì gồng!</div>
-    <div id="command">Chuẩn bị…</div>
-    <div id="stageBox"><canvas id="cv"></canvas></div>
-    <div id="meterRow"><span>🔥 ĐỘ SUNG</span><div id="meterBar"><div id="meterFill"></div></div><span id="meterNum">30</span></div>
+    <h1>ĐẠI CHIẾN <span>BÀN TIỆC</span> ⚔️</h1>
+    <div id="sub">Mỗi bàn là một quốc gia. Không xúc xắc — thắng thua do chiến thuật.</div>
+    <div id="banner">Chuẩn bị khai chiến…</div>
+    <div id="mapBox"><canvas id="cv"></canvas></div>
   </main>
   <aside>
-    <div class="panel"><h2>⏱ <span id="clock">5:00</span> · <span id="online">0</span> cơ bắp · <span id="phaseName">Chuẩn bị</span></h2></div>
-    <div class="panel"><h2>💪 TỪNG NHÓM CƠ ĐANG GỒNG</h2><div id="limbs"></div></div>
-    <div class="panel"><h2>🏆 CƠ BẮP GIỎI NHẤT</h2><div id="top"></div></div>
-    <div class="panel"><h2>🏢 PHÒNG BAN ĐỒNG ĐỀU</h2><div id="depts"></div></div>
-    <div class="panel"><h2>📱 NHẬP VÀO NGƯỜI KHỔNG LỒ</h2><div id="joinUrl"></div><div style="opacity:.75;margin-top:7px">Quét QR (MC chiếu mã QR trỏ về địa chỉ này), nhập tên + phòng ban, ngồi yên tại bàn.</div></div>
+    <div class="panel"><h2>⏱ <span id="clock">--</span> · <span id="roundLine">Chuẩn bị</span> · <span id="alive">0</span> quốc gia còn sống</h2></div>
+    <div class="panel"><h2>🏆 QUỐC GIA MẠNH NHẤT</h2><div id="ranking"></div></div>
+    <div class="panel"><h2>📜 CHIẾN BÁO</h2><div id="report">Chưa có giao tranh.</div></div>
+    <div class="panel"><h2>🎖 TƯỚNG GIỎI NHẤT</h2><div id="topPlayers"></div></div>
+    <div class="panel"><h2>📱 VÀO HỘI ĐỒNG QUÂN SỰ</h2><div id="joinUrl"></div><div style="opacity:.75;margin-top:6px">Quét QR, nhập tên + số bàn của mình. Cả bàn cùng một quốc gia.</div></div>
   </aside>
 </div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 $('joinUrl').textContent = location.origin + '/';
-const LIMBS = [
-  ['leftArm', '💪 Tay trái', '#38bdf8'], ['rightArm', '🦾 Tay phải', '#f472b6'],
-  ['leftLeg', '🦵 Chân trái', '#22c55e'], ['rightLeg', '🦿 Chân phải', '#facc15'],
-  ['head', '🤖 Đầu', '#a855f7'], ['hips', '🕺 Hông', '#f97316'],
-];
-$('limbs').innerHTML = LIMBS.map(([id, name, color]) =>
-  `<div class="limbRow"><span>${name}</span><span class="bar"><i id="bar-${id}" style="background:${color}"></i></span><span id="pct-${id}">0%</span></div>`).join('');
-
-const target = {}, shown = {};
-for (const [id] of LIMBS) { target[id] = 0; shown[id] = 0; }
-let meter = 30, quality = 0, commandKind = 'rest', targets = [];
+let mapData = null, battles = [], phaseEndsAt = 0, phase = 'lobby', round = 1, maxRounds = 10;
+const TERRAIN_COLOR = { plain: '#2f4423', forest: '#173d24', river: '#17445e', mountain: '#4b4038' };
+const TERRAIN_ICON = { plain: '🌾', forest: '🌲', river: '🌊', mountain: '⛰' };
 
 const cv = $('cv'), ctx = cv.getContext('2d');
 function resize() {
@@ -69,108 +56,63 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-function limbSegment(x, y, angle, len, width, color) {
-  const x2 = x + Math.cos(angle) * len, y2 = y + Math.sin(angle) * len;
-  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-  ctx.fillStyle = '#e0e7ff';
-  ctx.beginPath(); ctx.arc(x2, y2, width * 0.42, 0, Math.PI * 2); ctx.fill();
-  return [x2, y2];
-}
-function roundRect(x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
 function draw(now) {
-  for (const [id] of LIMBS) shown[id] += (target[id] - shown[id]) * 0.16;
-  const W = cv.width, H = cv.height, u = Math.min(W / 760, H / 640);
+  const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
-  // Den san khau
-  const beams = ['rgba(56,189,248,.13)', 'rgba(244,114,182,.13)', 'rgba(250,204,21,.11)'];
-  beams.forEach((c, i) => {
-    const bx = W * (0.2 + i * 0.3) + Math.sin(now / 900 + i * 2) * W * 0.05;
-    ctx.fillStyle = c;
-    ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx - 130 * u, H); ctx.lineTo(bx + 130 * u, H); ctx.closePath(); ctx.fill();
-  });
-  // San
-  ctx.fillStyle = 'rgba(167,139,250,.2)';
-  ctx.beginPath(); ctx.ellipse(W / 2, H * 0.93, W * 0.34, 34 * u, 0, 0, Math.PI * 2); ctx.fill();
-
-  const bounce = Math.abs(Math.sin(now / 280)) * (4 + meter * 0.14) * u;
-  const sway = Math.sin(now / 240) * shown.hips * 26 * u;
-  const cx = W / 2 + sway;
-  const hipY = H * 0.64 - bounce;
-  const shoulderY = hipY - 128 * u;
-  const headY = shoulderY - 92 * u + shown.head * Math.sin(now / 150) * 10 * u;
-  const tilt = sway / (300 * u) * 0.35 + shown.head * Math.sin(now / 300) * 0.14;
-
-  // Chan: da len theo activation
-  const legLen = 118 * u;
-  const lHip = [cx - 42 * u, hipY], rHip = [cx + 42 * u, hipY];
-  const lKneeA = Math.PI / 2 + 0.18 + shown.leftLeg * 1.05;
-  const rKneeA = Math.PI / 2 - 0.18 - shown.rightLeg * 1.05;
-  const [lkx, lky] = limbSegment(lHip[0], lHip[1], lKneeA, legLen * 0.55, 30 * u, '#334155');
-  const [rkx, rky] = limbSegment(rHip[0], rHip[1], rKneeA, legLen * 0.55, 30 * u, '#334155');
-  limbSegment(lkx, lky, lKneeA - shown.leftLeg * 0.7, legLen * 0.5, 24 * u, '#475569');
-  limbSegment(rkx, rky, rKneeA + shown.rightLeg * 0.7, legLen * 0.5, 24 * u, '#475569');
-
-  ctx.save();
-  ctx.translate(cx, hipY); ctx.rotate(tilt); ctx.translate(-cx, -hipY);
-  // Tay
-  const armLen = 112 * u;
-  const lShoulder = [cx - 78 * u, shoulderY + 16 * u], rShoulder = [cx + 78 * u, shoulderY + 16 * u];
-  const lArmA = Math.PI * 0.78 - shown.leftArm * 2.15 + Math.sin(now / 260) * shown.leftArm * 0.22;
-  const rArmA = Math.PI * 0.22 + shown.rightArm * 2.15 - Math.sin(now / 260) * shown.rightArm * 0.22;
-  const [lex, ley] = limbSegment(lShoulder[0], lShoulder[1], lArmA, armLen * 0.55, 27 * u, '#7c3aed');
-  const [rex, rey] = limbSegment(rShoulder[0], rShoulder[1], rArmA, armLen * 0.55, 27 * u, '#db2777');
-  limbSegment(lex, ley, lArmA - 0.35 - shown.leftArm * 0.5, armLen * 0.5, 22 * u, '#38bdf8');
-  limbSegment(rex, rey, rArmA + 0.35 + shown.rightArm * 0.5, armLen * 0.5, 22 * u, '#f472b6');
-  // Than
-  const grad = ctx.createLinearGradient(cx, shoulderY, cx, hipY + 30 * u);
-  grad.addColorStop(0, '#8b5cf6'); grad.addColorStop(1, '#db2777');
-  ctx.fillStyle = grad;
-  roundRect(cx - 82 * u, shoulderY, 164 * u, 150 * u, 42 * u); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.16)';
-  roundRect(cx - 58 * u, shoulderY + 34 * u, 116 * u, 76 * u, 24 * u); ctx.fill();
-  ctx.font = `${44 * u}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(meter >= 75 ? '🔥' : meter >= 45 ? '⭐' : '💤', cx, shoulderY + 73 * u);
-  // Dau
-  ctx.fillStyle = '#e0e7ff';
-  roundRect(cx - 72 * u, headY - 62 * u, 144 * u, 122 * u, 38 * u); ctx.fill();
-  ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 7 * u; ctx.stroke();
-  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6 * u;
-  ctx.beginPath(); ctx.moveTo(cx, headY - 62 * u); ctx.lineTo(cx, headY - 92 * u); ctx.stroke();
-  ctx.fillStyle = '#facc15';
-  ctx.beginPath(); ctx.arc(cx, headY - 100 * u, 13 * u, 0, Math.PI * 2); ctx.fill();
-  const blink = (now % 3400) < 130;
-  ctx.fillStyle = '#1e1b4b';
-  for (const dx of [-34, 34]) {
-    ctx.beginPath();
-    ctx.ellipse(cx + dx * u, headY - 12 * u, 13 * u, (blink ? 2.5 : 15) * u, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 6 * u; ctx.lineCap = 'round';
-  ctx.beginPath();
-  if (quality < -0.15) ctx.arc(cx, headY + 44 * u, 24 * u, Math.PI * 1.15, Math.PI * 1.85);
-  else ctx.arc(cx, headY + 18 * u, 27 * u, Math.PI * 0.15, Math.PI * 0.85);
-  ctx.stroke();
-  ctx.restore();
-
-  // Phao giay khi sung
-  if (meter >= 72) {
-    for (let i = 0; i < 42; i++) {
-      const x = ((i * 173 + now * 0.09 * (1 + i % 5)) % W);
-      const y = ((i * 211 + now * 0.16 * (1 + i % 4)) % H);
-      ctx.fillStyle = ['#f472b6', '#facc15', '#38bdf8', '#22c55e'][i % 4];
-      ctx.fillRect(x, y, 7 * u, 11 * u);
+  if (mapData) {
+    const { mapW, mapH, cells, nations } = mapData;
+    const cw = W / mapW, ch = H / mapH;
+    const nationByTable = Object.fromEntries(nations.map(n => [n.table, n]));
+    for (const cell of cells) {
+      const x = cell.x * cw, y = cell.y * ch;
+      ctx.fillStyle = TERRAIN_COLOR[cell.terrain];
+      ctx.fillRect(x, y, cw, ch);
+      if (cell.owner !== null && nationByTable[cell.owner]) {
+        ctx.globalAlpha = cell.capitalOf ? 0.92 : 0.62;
+        ctx.fillStyle = nationByTable[cell.owner].color;
+        ctx.fillRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
+        ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = 'rgba(0,0,0,.35)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
+      if (cell.capitalOf) {
+        ctx.font = `${Math.min(cw, ch) * 0.52}px system-ui`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('👑', x + cw / 2, y + ch / 2 - ch * 0.1);
+        ctx.font = `900 ${Math.max(10, Math.min(cw, ch) * 0.34)}px system-ui`;
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 3;
+        const label = String(cell.capitalOf);
+        ctx.strokeText(label, x + cw / 2, y + ch * 0.82);
+        ctx.fillText(label, x + cw / 2, y + ch * 0.82);
+      }
+    }
+    // Mui ten giao tranh vong vua roi
+    for (const b of battles) {
+      const from = cells[b.fromCell], to = cells[b.toCell];
+      if (!from || !to) continue;
+      const x1 = (from.x + 0.5) * cw, y1 = (from.y + 0.5) * ch;
+      const x2 = (to.x + 0.5) * cw, y2 = (to.y + 0.5) * ch;
+      const pulse = 0.65 + Math.sin(now / 220) * 0.35;
+      ctx.strokeStyle = b.success ? `rgba(248,113,113,${pulse})` : `rgba(125,211,252,${pulse})`;
+      ctx.lineWidth = Math.max(2.5, cw * 0.09);
+      ctx.setLineDash([9, 7]); ctx.lineDashOffset = -now / 28;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = `${Math.min(cw, ch) * 0.62}px system-ui`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(b.success ? '💥' : '🛡', x2, y2);
     }
   }
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
+setInterval(() => {
+  if (!phaseEndsAt) return;
+  const sec = Math.max(0, Math.ceil((phaseEndsAt - Date.now()) / 1000));
+  $('clock').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}, 250);
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -178,36 +120,26 @@ function connect() {
   ws.onopen = () => ws.send(JSON.stringify({ t: 'spectate' }));
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
-    if (m.t === 'command') {
-      $('command').textContent = m.label || 'Chuẩn bị…';
-      if (m.phaseName) $('phaseName').textContent = m.phaseName;
-      commandKind = m.kind; targets = m.targets || [];
-    }
-    if (m.t === 'pose') {
-      for (const [id] of LIMBS) {
-        target[id] = m.activation[id] || 0;
-        $('bar-' + id).style.width = Math.round(target[id] * 100) + '%';
-        $('pct-' + id).textContent = Math.round(target[id] * 100) + '%';
-      }
-      meter = m.meter; quality = m.quality;
-      $('meterFill').style.width = meter + '%';
-      $('meterNum').textContent = meter;
-    }
-    if (m.t === 'summary') {
-      const mm = Math.floor(m.remainSec / 60), ss = String(m.remainSec % 60).padStart(2, '0');
-      $('clock').textContent = `${mm}:${ss}`;
-      $('online').textContent = m.playersOnline;
-      meter = m.meter;
-      $('meterFill').style.width = meter + '%';
-      $('meterNum').textContent = meter;
-      if (m.command && m.command.label) $('command').textContent = m.command.label;
-      $('top').innerHTML = (m.top || []).slice(0, 5).map((p, i) =>
-        `<div class="row"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.name} <small style="opacity:.65">· ${p.dept} · 🔥${p.streak}</small></span><b>${p.score}</b></div>`).join('') || 'Chưa có cơ bắp nào';
-      $('depts').innerHTML = (m.depts || []).map(d =>
-        `<div class="row"><span>${d.dept} <small style="opacity:.65">(${d.players} người)</small></span><b>${d.avg}</b></div>`).join('') || '—';
+    if (m.t === 'summary' && m.cells) {
+      mapData = m; battles = m.battles || [];
+      phase = m.phase; round = m.round; maxRounds = m.maxRounds;
+      phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
+      $('alive').textContent = m.aliveNations;
+      $('roundLine').textContent = `Vòng ${round}/${maxRounds}`;
+      $('banner').textContent = phase === 'planning'
+        ? `🗺 Vòng ${round}: các quốc gia đang bày binh bố trận…`
+        : phase === 'report' ? `⚔️ Vòng ${round}: giao tranh vừa kết thúc!`
+        : phase === 'lobby' ? '🎪 Các quốc gia đang nhập bàn, chờ MC khai chiến…'
+        : '🏆 Chiến tranh kết thúc!';
+      $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
+        `<div class="row"><span>${['🥇', '🥈', '🥉', '4.', '5.', '6.', '7.', '8.'][i]} <span class="dot" style="background:${n.color}"></span>${n.name} <small style="opacity:.65">· ${n.territory} đất · ${n.troops} quân</small></span><b>${n.score}</b></div>`).join('') || 'Chưa có quốc gia nào';
+      if (m.report && m.report.length) $('report').innerHTML = m.report.join('<br>');
+      $('topPlayers').innerHTML = (m.topPlayers || []).slice(0, 5).map((p, i) =>
+        `<div class="row"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.name} <small style="opacity:.65">· Bàn ${p.table}</small></span><b>${p.score}</b></div>`).join('') || '—';
     }
     if (m.t === 'finished') {
-      $('command').innerHTML = '🎉 <b>NHẢY XONG!</b> Cơ bắp giỏi nhất: <b>' + (m.top[0] ? m.top[0].name : '—') + '</b> với ' + (m.top[0] ? m.top[0].score : 0) + ' điểm.';
+      $('banner').innerHTML = m.winner
+        ? `🏆 <b>${m.winner.name}</b> thắng cuộc với ${m.winner.territory} lãnh thổ!` : '🏆 Chiến tranh kết thúc!';
     }
   };
   ws.onclose = () => setTimeout(connect, 1500);

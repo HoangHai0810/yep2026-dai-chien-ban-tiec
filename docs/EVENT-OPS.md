@@ -1,40 +1,23 @@
-# Vận hành ngày sự kiện — checklist cho MC / điều phối
+# Vận hành sự kiện — Đại Chiến Bàn Tiệc
 
-## Trước giờ G (1 ngày)
+## Trước sự kiện
+- [ ] Chốt số bàn thật và in số bàn rõ trên từng bàn (người chơi nhập số bàn).
+- [ ] Server chạy với `EVENT_LOBBY=1`, `ADMIN_TOKEN` bí mật, `DEMO_TABLES=0`.
+- [ ] QR vào game dán tại bàn; màn hình LED mở `/stage.html` toàn màn hình.
+- [ ] Diễn tập mạng hội trường: Wi-Fi sự kiện/4G với vài trăm máy thật,
+      đo độ trễ khi cả hội trường bấm lệnh cùng lúc.
+- [ ] Chốt số vòng và độ dài vòng theo kịch bản MC (mặc định 10 vòng × 43 giây
+      ≈ 7–8 phút; muốn kịch tính hơn tăng `MAX_ROUNDS` lên 12).
+- [ ] Chốt cơ cấu giải: quốc gia thắng, á quân, Tướng giỏi nhất.
 
-- [ ] Load test 1.000 client đạt tiêu chí (docs/ARCHITECTURE.md), chạy từ máy khác với server.
-- [ ] Chơi thử thật bằng 2 điện thoại (cả iPhone lẫn Android): nhận cơ bắp, gồng đúng lệnh, bấm nham bị trừ.
-- [ ] Danh sách phòng ban đã chốt; cơ cấu giải đã chốt; nhạc nền sôi động sẵn sàng phát qua loa hội trường.
-- [ ] QR vào game quét thử bằng cả Wi-Fi lẫn 4G; màn hình LED mở sẵn `/stage.html`, chữ lệnh đọc được từ cuối hội trường.
-- [ ] `ADMIN_TOKEN` đã đặt, chỉ điều phối biết; `DEMO_BOTS=0`, `EVENT_LOBBY=1`.
-- [ ] Phương án dự phòng: server thứ hai / QR dự phòng / kịch bản MC khi mạng chậm.
+## Trong sự kiện
+- MC giới thiệu luật 30 giây: mỗi bàn một quốc gia, mỗi vòng mỗi người một
+  nhiệm vụ, không xúc xắc, hạ thủ đô là xóa sổ.
+- Khai chiến: `POST /admin/start` (header `x-admin-token`).
+- Tạm dừng khi MC cần nói: `POST /admin/pause` rồi `POST /admin/start` để tiếp tục
+  (lưu ý start đặt lại vòng 1 — chỉ dùng pause khi thật cần, hoặc chờ hết vòng).
+- Kết thúc sớm: `POST /admin/finish`. Chơi lại ván mới: `POST /admin/reset`.
 
-## Kịch bản MC (khoảng 10 phút)
-
-1. **Mời nhập vào người khổng lồ (3 phút):** chiếu QR, mọi người nhập tên + phòng ban ngay tại bàn, xem mình là cơ bắp nào. MC hô thử từng nhóm giơ tay tại chỗ để kiểm tra.
-2. **Giải thích luật (1 phút):** "Ngồi yên tại bàn nhé! LED ra lệnh, đúng cơ của mình thì giữ nút GỒNG CƠ, tay còn lại múa theo. Không phải lượt mình mà bấm là nó giật và bị trừ điểm. Thấy ĐỨNG YÊN thì thả hết nút!"
-3. **Bắt đầu nhảy:** điều phối gọi `POST /admin/start`, DJ phát nhạc. MC bình luận theo Độ Sung và các lệnh combo/bẫy.
-4. **Kết thúc:** hết 5 phút game tự chốt; hoặc MC chốt sớm bằng `POST /admin/finish`. Điều phối `GET /admin/export` lấy CSV trao giải.
-5. **Màn 2 (nếu có):** export xong mới `POST /admin/reset`.
-
-## Lệnh điều phối
-
-```bash
-TOKEN="<ADMIN_TOKEN>"
-curl -X POST -H "x-admin-token: $TOKEN" http://<server>:3000/admin/start
-curl -X POST -H "x-admin-token: $TOKEN" http://<server>:3000/admin/pause
-curl -X POST -H "x-admin-token: $TOKEN" http://<server>:3000/admin/finish
-curl -X POST -H "x-admin-token: $TOKEN" http://<server>:3000/admin/reset
-curl -H "x-admin-token: $TOKEN" http://<server>:3000/admin/export -o ket-qua.csv
-curl http://<server>:3000/health
-```
-
-## Sự cố thường gặp
-
-| Hiện tượng | Xử lý |
-|---|---|
-| Nhiều người không vào được | Kiểm tra Wi-Fi hội trường trước; nhắc thử 4G/5G; kiểm tra `/health`. |
-| Người khổng lồ giật liên tục | Bình thường lúc đầu — MC nhắc lại luật "không phải lượt mình đừng chạm". |
-| Một nhóm cơ quá ít người | Server tự cân bằng khi gán cơ bắp cho người vào sau; vào muộn vẫn chơi được ngay. |
-| Một người rớt mạng | Vào lại cùng điện thoại/trình duyệt: cơ bắp và điểm tự khôi phục. |
-| Server treo | Chuyển QR dự phòng; điểm trong RAM sẽ mất nên export CSV ngay khi kết thúc. |
+## Sau sự kiện
+- Export CSV ngay: `GET /admin/export` (xếp hạng quốc gia + điểm từng người).
+- Trao giải theo CSV và màn hình kết thúc trên LED.

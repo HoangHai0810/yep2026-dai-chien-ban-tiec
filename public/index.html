@@ -3,45 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Người Khổng Lồ — YEP 2026</title>
+<title>Đại Chiến Bàn Tiệc — YEP 2026</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 560px at 50% -8%,#312e81 0%,#150b2e 55%,#090514 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  #app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px)}
-  #top{display:flex;justify-content:space-between;gap:10px}
-  .pill{background:rgba(20,12,44,.72);backdrop-filter:blur(8px);border:1px solid rgba(167,139,250,.35);border-radius:15px;padding:7px 12px}
-  #me{font-weight:800;line-height:1.3}#me small{display:block;font-weight:600;opacity:.75;font-size:12px}
-  #clock{text-align:right;font-weight:900;font-size:18px;line-height:1.25}
-  #clock small{display:block;font-size:12px;font-weight:700;opacity:.85}
-  #limbCard{margin-top:11px;text-align:center;border-radius:20px;padding:11px;background:rgba(20,12,44,.72);border:2px solid #a78bfa;transition:.25s}
-  #limbCard small{display:block;font-weight:800;font-size:11.5px;letter-spacing:.09em;opacity:.85}
-  #limbName{font-size:31px;font-weight:900;line-height:1.2}
-  #command{margin-top:11px;text-align:center;border-radius:20px;padding:13px 10px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);min-height:104px;display:flex;flex-direction:column;justify-content:center;transition:.2s}
-  #cmdLabel{font-size:29px;font-weight:900;line-height:1.2}
-  #cmdHint{font-size:15px;font-weight:700;opacity:.9;margin-top:5px;line-height:1.4}
-  #cmdBar{height:8px;background:rgba(255,255,255,.14);border-radius:99px;margin-top:10px;overflow:hidden}
-  #cmdFill{height:100%;width:100%;background:linear-gradient(90deg,#f472b6,#facc15);border-radius:99px}
-  body.go #command{background:rgba(34,197,94,.24);border-color:#22c55e;box-shadow:0 0 34px rgba(34,197,94,.4)}
-  body.stop #command{background:rgba(56,189,248,.16);border-color:#38bdf8}
-  body.freeze #command{background:rgba(125,211,252,.24);border-color:#7dd3fc}
-  #holdBtn{flex:1;margin-top:12px;border:0;border-radius:26px;background:linear-gradient(160deg,#7c3aed,#db2777);color:#fff;font-size:31px;font-weight:900;letter-spacing:.03em;cursor:pointer;box-shadow:0 20px 44px rgba(219,39,119,.35);touch-action:none;line-height:1.3;padding:14px}
-  #holdBtn small{display:block;font-size:14.5px;font-weight:700;opacity:.92;letter-spacing:0}
-  #holdBtn.holding{transform:scale(.975);filter:brightness(1.28);box-shadow:0 0 52px rgba(244,114,182,.75)}
-  body.go #holdBtn{background:linear-gradient(160deg,#16a34a,#84cc16);box-shadow:0 20px 44px rgba(34,197,94,.45)}
-  #stats{display:flex;gap:9px;margin-top:11px}
-  .stat{flex:1;text-align:center;background:rgba(20,12,44,.72);border:1px solid rgba(167,139,250,.3);border-radius:15px;padding:8px 4px}
-  .stat b{display:block;font-size:20px}.stat small{opacity:.75;font-weight:700;font-size:11.5px}
-  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 620px at 50% -8%,#312e81 0%,#150b2e 55%,#090514 100%);overflow:auto}
-  .cardBox{width:min(460px,100%);background:rgba(20,12,44,.94);border:1px solid rgba(167,139,250,.4);border-radius:26px;padding:25px 23px;box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center}
-  h1{margin:0;font-size:35px;line-height:1.16}
-  h1 .hot{background:linear-gradient(90deg,#f472b6,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{opacity:.92;line-height:1.55;margin:11px 0 15px;font-size:15px}
-  .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 15px;text-align:left}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 560px at 50% -8%,#451a03 0%,#1c0f14 55%,#0b0608 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{max-width:580px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 9px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+  #top{display:flex;justify-content:space-between;gap:9px;align-items:stretch}
+  .pill{background:rgba(32,16,12,.78);border:1px solid rgba(251,191,36,.35);border-radius:15px;padding:7px 12px}
+  #nationName{font-weight:900;font-size:19px;line-height:1.25}
+  #nationName small{display:block;font-weight:600;opacity:.78;font-size:12px}
+  #clock{text-align:right;font-weight:900;font-size:20px;line-height:1.2}
+  #clock small{display:block;font-size:11.5px;font-weight:700;opacity:.85}
+  #stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:9px}
+  .stat{text-align:center;background:rgba(32,16,12,.78);border:1px solid rgba(251,191,36,.25);border-radius:13px;padding:6px 2px}
+  .stat b{display:block;font-size:16.5px}.stat small{opacity:.75;font-weight:700;font-size:10px}
+  #forecast{margin-top:8px;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.45);border-radius:14px;padding:8px 11px;font-size:13.5px;font-weight:700;line-height:1.45}
+  h2{font-size:13px;letter-spacing:.06em;margin:10px 2px 6px;opacity:.94}
+  #missions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .mission{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:9px 3px;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.3}
+  .mission i{display:block;font-size:21px;font-style:normal}
+  .mission small{display:block;opacity:.75;font-size:11px}
+  .mission.sel{border-color:#fbbf24;background:rgba(251,191,36,.24);box-shadow:0 0 18px rgba(251,191,36,.35)}
+  #targets{flex:1;min-height:90px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+  .target{text-align:left;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);color:#fff;border-radius:14px;padding:9px 11px;cursor:pointer;font-size:13.5px;line-height:1.42;width:100%}
+  .target.sel{border-color:#f87171;background:rgba(248,113,113,.2)}
+  .target .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .target small{opacity:.82}
+  #report{margin-top:8px;background:rgba(0,0,0,.38);border-radius:13px;padding:8px 11px;font-size:12.5px;line-height:1.5;max-height:74px;overflow-y:auto}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 620px at 50% -8%,#451a03 0%,#1c0f14 55%,#0b0608 100%);overflow:auto}
+  .cardBox{width:min(470px,100%);background:rgba(32,16,12,.95);border:1px solid rgba(251,191,36,.4);border-radius:26px;padding:24px 23px;box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center}
+  h1{margin:0;font-size:34px;line-height:1.16}
+  h1 .hot{background:linear-gradient(90deg,#f87171,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{opacity:.92;line-height:1.55;margin:11px 0 14px;font-size:15px}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;text-align:left}
   .step{background:rgba(255,255,255,.07);border-radius:15px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.42}
   .step i{font-style:normal;font-size:19px;margin-right:5px}
-  input.name,select{width:100%;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
+  input.name,select{width:100%;padding:13px 15px;margin:0 0 9px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
   select option{color:#111}
-  button.big{width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(90deg,#db2777,#f59e0b);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+  button.big{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,#dc2626,#f59e0b);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
   #finished{display:none}
   #winnerList{text-align:left;margin:14px 0;font-size:16px;line-height:1.9}
 </style>
@@ -49,159 +48,174 @@
 <body>
 <div id="app">
   <div id="top">
-    <div class="pill" id="me"><span id="myName">Người Khổng Lồ</span><small id="myDept">YEP 2026 · ngồi tại bàn</small></div>
-    <div class="pill" id="clock"><span id="remain">5:00</span><small id="phaseName">Chuẩn bị</small></div>
+    <div class="pill"><div id="nationName">⚔️ Quốc gia của bạn<small id="meLine">YEP 2026 · ngồi tại bàn</small></div></div>
+    <div class="pill" id="clock"><span id="remain">--</span><small id="roundLine">Chuẩn bị</small></div>
   </div>
-  <div id="limbCard"><small>BẠN LÀ CƠ BẮP NÀY CỦA NGƯỜI KHỔNG LỒ</small><div id="limbName">🤖 …</div></div>
-  <div id="command">
-    <div id="cmdLabel">Chuẩn bị…</div>
-    <div id="cmdHint">Ngồi yên tại bàn, nhìn màn hình LED và chờ lệnh nhảy.</div>
-    <div id="cmdBar"><div id="cmdFill"></div></div>
-  </div>
-  <button id="holdBtn">💪 GỒNG CƠ<small>Giữ nút này khi đến lượt cơ bắp của bạn</small></button>
   <div id="stats">
-    <div class="stat"><b id="score">0</b><small>⭐ ĐIỂM</small></div>
-    <div class="stat"><b id="streak">0</b><small>🔥 CHUỖI ĐÚNG</small></div>
-    <div class="stat"><b id="rank">—</b><small>🏆 HẠNG</small></div>
+    <div class="stat"><b id="stTroops">–</b><small>⚔️ QUÂN</small></div>
+    <div class="stat"><b id="stFood">–</b><small>🍞 LƯƠNG</small></div>
+    <div class="stat"><b id="stGold">–</b><small>🪙 VÀNG</small></div>
+    <div class="stat"><b id="stFort">–</b><small>🏰 THÀNH</small></div>
+    <div class="stat"><b id="stMorale">–</b><small>🔥 TINH THẦN</small></div>
+    <div class="stat"><b id="stTerr">–</b><small>🗺 LÃNH THỔ</small></div>
   </div>
+  <div id="forecast">Đang chờ hội đồng quân sự của bàn…</div>
+  <h2>🎖 NHIỆM VỤ CỦA BẠN VÒNG NÀY <span style="opacity:.65;letter-spacing:0">(bàn bạc với cả bàn rồi chọn)</span></h2>
+  <div id="missions"></div>
+  <h2>🎯 MỤC TIÊU GIÁP BIÊN <span style="opacity:.65;letter-spacing:0">(chọn đất để đánh / trinh sát)</span></h2>
+  <div id="targets"></div>
+  <div id="report">Chiến báo sẽ hiện ở đây sau mỗi vòng.</div>
 </div>
 
 <div class="overlay" id="join">
   <div class="cardBox">
-    <h1>NGƯỜI<br><span class="hot">KHỔNG LỒ</span> 🤖</h1>
-    <p class="sub">Cả hội trường cùng điều khiển <b>một người khổng lồ</b> trên màn hình LED — và bạn là một cơ bắp của nó. <b>Ngồi yên tại bàn tiệc</b>, không cần đi đâu cả!</p>
+    <h1>ĐẠI CHIẾN<br><span class="hot">BÀN TIỆC</span> ⚔️</h1>
+    <p class="sub">Mỗi bàn tiệc là một <b>quốc gia</b> trên bản đồ chiến tranh. Ngồi yên tại bàn, cùng cả bàn bày binh bố trận: sản xuất, tuyển quân, xây thành, trinh sát, liên minh — rồi đánh chiếm lãnh thổ của bàn khác. <b>Không có xúc xắc</b>: thắng thua do chiến thuật. Bàn trụ lại cuối cùng thắng!</p>
     <div class="steps">
-      <div class="step"><i>🦾</i>Nhận một cơ bắp: tay, chân, đầu hoặc hông</div>
-      <div class="step"><i>📣</i>LED ra lệnh nhảy từng nhịp</div>
-      <div class="step"><i>💪</i>Đúng cơ của bạn thì giữ nút GỒNG CƠ</div>
-      <div class="step"><i>🧊</i>Không phải lượt mình thì đừng chạm, kẻo nó giật!</div>
+      <div class="step"><i>🌾</i>Nuôi quân bằng lương, hết lương là đào ngũ</div>
+      <div class="step"><i>🔭</i>Trinh sát mới biết quân địch thật</div>
+      <div class="step"><i>⚔️</i>Đánh ra ngoài thì thủ đô trống</div>
+      <div class="step"><i>🤝</i>Liên minh với bàn mạnh bên cạnh</div>
     </div>
     <input class="name" id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="name">
+    <input class="name" id="table" type="number" min="1" max="140" placeholder="Số bàn của bạn (ví dụ: 12)" inputmode="numeric">
     <select id="dept">
       <option>Kinh doanh</option><option>Marketing</option><option>Vận hành</option>
       <option>CNTT</option><option>Nhân sự</option><option>Tài chính</option>
       <option>Chăm sóc khách hàng</option><option>Khách mời</option>
     </select>
-    <button class="big" id="joinBtn">🤖 NHẬP VÀO NGƯỜI KHỔNG LỒ</button>
-    <p class="sub" style="font-size:12.5px;margin:12px 0 0">Mẹo: tay còn lại cứ múa theo cơ bắp của bạn cho cả bàn cười — nhưng mông vẫn dính ghế nhé.</p>
+    <button class="big" id="joinBtn">⚔️ VÀO HỘI ĐỒNG QUÂN SỰ</button>
+    <p class="sub" style="font-size:12.5px;margin:11px 0 0">Cả bàn nhập cùng một số bàn để cùng một quốc gia.</p>
   </div>
 </div>
 
 <div class="overlay" id="finished">
   <div class="cardBox">
-    <h1>🎉 NGƯỜI KHỔNG LỒ<br><span class="hot">ĐÃ NHẢY XONG!</span></h1>
-    <p class="sub">Cơ bắp nào phản xạ và giữ nhịp giỏi nhất đêm nay?</p>
+    <h1>🏆 CHIẾN TRANH<br><span class="hot">KẾT THÚC!</span></h1>
+    <p class="sub" id="winnerLine"></p>
     <div id="winnerList"></div>
-    <p class="sub" id="deptWinner"></p>
+    <p class="sub" id="mvpLine"></p>
   </div>
 </div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-let ws = null, myId = null, myLimb = null, holding = false, cmdEndsAt = 0, cmdDur = 1;
-$('name').value = localStorage.getItem('nkl_name') || '';
-$('dept').value = localStorage.getItem('nkl_dept') || 'Kinh doanh';
+const MISSIONS = [
+  ['produce', '🌾', 'Sản xuất'], ['recruit', '🎖', 'Tuyển quân'],
+  ['attack', '⚔️', 'Ra trận'], ['defend', '🛡', 'Thủ thành'],
+  ['build', '🏰', 'Xây thành'], ['scout', '🔭', 'Trinh sát'],
+  ['diplomacy', '🤝', 'Ngoại giao'],
+];
+let ws = null, myId = null, state = null, phaseEndsAt = 0;
+$('name').value = localStorage.getItem('dcbt_name') || '';
+$('table').value = localStorage.getItem('dcbt_table') || '';
+$('dept').value = localStorage.getItem('dcbt_dept') || 'Kinh doanh';
 
 function sendMsg(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
-function setHolding(down) {
-  if (holding === down) return;
-  holding = down;
-  $('holdBtn').classList.toggle('holding', down);
-  sendMsg({ t: 'press', down });
-  if (down && navigator.vibrate) navigator.vibrate(18);
+function sendOrder() {
+  if (!state) return;
+  sendMsg({
+    t: 'order', mission: state.you.mission,
+    targetCell: state.you.targetCell, allyTable: state.you.allyTable,
+  });
 }
-const btn = $('holdBtn');
-btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); setHolding(true); });
-btn.addEventListener('pointerup', () => setHolding(false));
-btn.addEventListener('pointercancel', () => setHolding(false));
-btn.addEventListener('contextmenu', e => e.preventDefault());
-
-function applyCommand(m) {
-  if (!m) return;
-  $('cmdLabel').textContent = m.label || 'Chuẩn bị…';
-  if (m.phaseName) $('phaseName').textContent = m.phaseName;
-  const now = Date.now();
-  const skew = (m.serverNow || now) - now;
-  cmdEndsAt = m.endsAt - skew;
-  cmdDur = Math.max(300, m.endsAt - m.startedAt);
-  document.body.classList.remove('go', 'stop', 'freeze');
-  const mine = myLimb && m.targets && m.targets.includes(myLimb.id);
-  if (m.kind === 'freeze') {
-    document.body.classList.add('freeze');
-    $('cmdHint').textContent = '🧊 Tất cả đứng yên — ai giữ nút là người khổng lồ giật, bị trừ điểm!';
-    setHolding(false);
-  } else if (m.kind === 'all') {
-    document.body.classList.add('go');
-    $('cmdHint').textContent = '🎉 Tất cả cùng gồng cơ — giữ nút ngay!';
-  } else if (mine) {
-    document.body.classList.add('go');
-    $('cmdHint').textContent = `✅ ĐẾN LƯỢT ${myLimb.name.toUpperCase()} — giữ nút GỒNG CƠ ngay, tay còn lại múa theo!`;
-    if (navigator.vibrate) navigator.vibrate([35, 40, 70]);
-  } else if (m.kind === 'rest') {
-    $('cmdHint').textContent = 'Thả nút ra, chuẩn bị lệnh tiếp theo…';
-    setHolding(false);
-  } else {
-    document.body.classList.add('stop');
-    $('cmdHint').textContent = `Không phải ${myLimb ? myLimb.name : 'cơ của bạn'} — đừng chạm nút, cổ vũ nhóm kia!`;
-    setHolding(false);
+function strengthText(t) {
+  if (t.ownerTable === null) return `Thủ đất trống: ${t.strength.defense}`;
+  if (t.strength.exact) {
+    return `Quân ${t.strength.troops} · Thành ${t.strength.fort} · Lương ${t.strength.food} · Lãnh thổ ${t.strength.territory} (đã trinh sát)`;
   }
+  return `Sức mạnh ước lượng: ${t.strength.label} — cử trinh sát để biết số thật`;
+}
+function render(m) {
+  state = m;
+  phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
+  const n = m.nation;
+  $('nationName').firstChild.textContent = `⚔️ ${n.name}${n.alive ? '' : ' 💀 ĐÃ BỊ XÓA SỔ'} `;
+  $('meLine').textContent = `${m.you.name} · ${m.you.dept} · ⭐ ${m.you.score} điểm cống hiến · ${n.players} người trong nước`;
+  $('roundLine').textContent = m.phase === 'planning' ? `Vòng ${m.round}/${m.maxRounds} · bày binh`
+    : m.phase === 'report' ? `Vòng ${m.round}/${m.maxRounds} · chiến báo`
+    : m.phase === 'lobby' ? 'Chờ MC khai chiến' : m.phase;
+  $('stTroops').textContent = n.troops; $('stFood').textContent = n.food;
+  $('stGold').textContent = n.gold; $('stFort').textContent = n.fort;
+  $('stMorale').textContent = n.morale; $('stTerr').textContent = n.territory;
+  const f = m.forecast;
+  const target = m.targets.find(t => t.cellId === f.topTargetCell);
+  $('forecast').innerHTML = !n.alive
+    ? '💀 Quốc gia của bạn đã bị xóa sổ. Ngồi xem các bàn còn lại đánh nhau và cổ vũ đồng minh cũ nhé.'
+    : `🧭 Dự báo vòng này: <b>${f.attackers} người ra trận</b>, xuất quân ${f.committed}, sức công khoảng <b>${f.attackPower}</b>${target ? ` vào <b>${target.ownerName}</b> (${target.terrainIcon} ${target.terrainName})` : ' — chưa chọn mục tiêu'} · sức thủ thủ đô còn <b>${f.homeDefense}</b>. Còn ${m.aliveNations}/${m.totalNations} quốc gia sống sót.`;
+  $('missions').innerHTML = MISSIONS.map(([id, icon, name]) =>
+    `<button class="mission ${m.you.mission === id ? 'sel' : ''}" data-mission="${id}"><i>${icon}</i>${name}<small>${m.missionCounts[id] || 0} người</small></button>`).join('');
+  document.querySelectorAll('.mission').forEach(el => {
+    el.onclick = () => { state.you.mission = el.dataset.mission; sendOrder(); render(state); };
+  });
+  $('targets').innerHTML = m.targets.length ? m.targets.map(t =>
+    `<button class="target ${m.you.targetCell === t.cellId ? 'sel' : ''}" data-cell="${t.cellId}" data-owner="${t.ownerTable ?? ''}">
+      <span class="dot" style="background:${t.ownerColor || '#6b7280'}"></span><b>${t.isCapital ? '👑 Thủ đô ' : ''}${t.ownerName}</b>
+      · ${t.terrainIcon} ${t.terrainName} (thủ địa hình +${t.terrainDefense})${t.ally ? ' · 🤝 Đồng minh' : ''}
+      ${m.targetVotes[t.cellId] ? ` · ⚔️ ${m.targetVotes[t.cellId]} phiếu đánh` : ''}
+      <br><small>${strengthText(t)}</small>
+    </button>`).join('')
+    : '<div class="target">Không còn đất giáp biên — quốc gia của bạn đã bị bao vây hoặc đã thắng.</div>';
+  document.querySelectorAll('.target[data-cell]').forEach(el => {
+    el.onclick = () => {
+      state.you.targetCell = Number(el.dataset.cell);
+      if (state.you.mission === 'diplomacy' && el.dataset.owner) {
+        state.you.allyTable = Number(el.dataset.owner);
+      }
+      sendOrder(); render(state);
+    };
+  });
+  if (m.report && m.report.length) $('report').innerHTML = m.report.join('<br>');
 }
 setInterval(() => {
-  const remain = Math.max(0, cmdEndsAt - Date.now());
-  $('cmdFill').style.width = (cmdEndsAt ? Math.min(100, remain / cmdDur * 100) : 0) + '%';
-}, 50);
+  if (!phaseEndsAt) return;
+  const sec = Math.max(0, Math.ceil((phaseEndsAt - Date.now()) / 1000));
+  $('remain').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}, 250);
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(`${proto}//${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify({
     t: 'join', name: $('name').value.trim(), dept: $('dept').value,
-    token: localStorage.getItem('nkl_token') || undefined,
+    table: Number($('table').value) || 1,
+    token: localStorage.getItem('dcbt_token') || undefined,
   }));
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.t === 'joined') {
-      myId = m.id; myLimb = m.limb;
-      localStorage.setItem('nkl_token', m.token);
-      $('myName').textContent = m.name; $('myDept').textContent = m.dept + ' · ngồi tại bàn';
-      $('limbName').textContent = `${m.limb.icon} ${m.limb.name.toUpperCase()}`;
-      $('limbCard').style.borderColor = m.limb.color;
-      $('score').textContent = m.score; $('streak').textContent = m.streak;
+      myId = m.id;
+      localStorage.setItem('dcbt_token', m.token);
       $('join').style.display = 'none';
-      if (m.command) applyCommand(m.command);
-      else $('cmdHint').textContent = m.phase === 'lobby'
-        ? `Bạn là ${m.limb.name} của người khổng lồ. Ngồi yên tại bàn, chờ MC bắt đầu!`
-        : 'Ngồi yên tại bàn, nhìn LED và chờ lệnh nhảy.';
     }
-    else if (m.t === 'command') applyCommand(m);
-    else if (m.t === 'state') {
-      $('score').textContent = m.score;
-      $('streak').textContent = m.streak;
-      $('rank').textContent = m.rank ? '#' + m.rank : '—';
-    }
+    else if (m.t === 'state') render(m);
     else if (m.t === 'summary') {
-      const mm = Math.floor(m.remainSec / 60), ss = String(m.remainSec % 60).padStart(2, '0');
-      $('remain').textContent = `${mm}:${ss}`;
-      if (m.phase === 'lobby') $('phaseName').textContent = 'Chờ MC';
+      phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
+      if (state && m.phase !== state.phase) sendMsg({ t: 'ping', ts: Date.now() });
     }
     else if (m.t === 'finished') {
-      setHolding(false);
-      $('winnerList').innerHTML = (m.top || []).slice(0, 5).map((p, i) =>
-        `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} <b>${p.name}</b> (${p.dept}) — ${p.score} điểm</div>`).join('');
-      if (m.depts && m.depts[0]) $('deptWinner').textContent = `🏢 Phòng ban đồng đều nhất: ${m.depts[0].dept} (trung bình ${m.depts[0].avg} điểm/người)`;
+      $('winnerLine').textContent = m.winner
+        ? `🏆 ${m.winner.name} là quốc gia thắng cuộc với ${m.winner.territory} lãnh thổ!` : '';
+      $('winnerList').innerHTML = (m.ranking || []).slice(0, 5).map((n, i) =>
+        `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} <b>${n.name}</b> — ${n.territory} lãnh thổ · ${n.troops} quân ${n.alive ? '' : '💀'}</div>`).join('');
+      if (m.topPlayers && m.topPlayers[0]) {
+        $('mvpLine').textContent = `🎖 Tướng giỏi nhất: ${m.topPlayers[0].name} (${m.topPlayers[0].dept}, Bàn ${m.topPlayers[0].table}) — ${m.topPlayers[0].score} điểm cống hiến.`;
+      }
       $('finished').style.display = 'flex';
     }
   };
-  ws.onclose = () => { setHolding(false); if (myId) setTimeout(connect, 1200); };
+  ws.onclose = () => { if (myId) setTimeout(connect, 1200); };
 }
 $('joinBtn').onclick = () => {
   if (!$('name').value.trim()) { $('name').focus(); $('name').placeholder = 'Nhập tên trước đã nhé!'; return; }
-  localStorage.setItem('nkl_name', $('name').value.trim());
-  localStorage.setItem('nkl_dept', $('dept').value);
+  if (!$('table').value) { $('table').focus(); $('table').placeholder = 'Nhập số bàn của bạn!'; return; }
+  localStorage.setItem('dcbt_name', $('name').value.trim());
+  localStorage.setItem('dcbt_table', $('table').value);
+  localStorage.setItem('dcbt_dept', $('dept').value);
   connect();
 };
-if (localStorage.getItem('nkl_token') && localStorage.getItem('nkl_name')) connect();
+if (localStorage.getItem('dcbt_token') && localStorage.getItem('dcbt_name')) connect();
 </script>
 </body>
 </html>

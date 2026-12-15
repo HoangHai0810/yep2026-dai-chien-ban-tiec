@@ -2,15 +2,15 @@
   "dependencies": {
     "ws": "^8.18.0"
   },
-  "description": "Nguoi Khong Lo — original YEP 2026 event game for 500-1000 seated players: the whole hall controls one giant dancer on the LED screen, each person is one muscle (arm, leg, head, hips) and must flex on command without leaving their banquet seat.",
+  "description": "Dai Chien Ban Tiec — original YEP 2026 event game for 500-1000 seated players: every banquet table is a nation on a war map, simultaneous tactical rounds with production, recruitment, fortification, scouting, alliances and deterministic combat (no dice). Last table standing wins.",
   "engines": {
     "node": ">=20"
   },
   "main": "server.js",
-  "name": "yep2026-nguoi-khong-lo",
+  "name": "yep2026-dai-chien-ban-tiec",
   "private": true,
   "scripts": {
-    "demo": "DEMO_BOTS=240 node server.js",
+    "demo": "DEMO_TABLES=36 BOTS_PER_TABLE=8 PLAN_SEC=18 REPORT_SEC=6 node server.js",
     "loadtest": "node tools/loadtest.mjs",
     "smoke": "node tools/smoke.mjs",
     "start": "node server.js"

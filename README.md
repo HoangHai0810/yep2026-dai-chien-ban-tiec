@@ -1,73 +1,71 @@
-# Người Khổng Lồ 🤖🕺
+# Đại Chiến Bàn Tiệc ⚔️ — game YEP 2026 cho 500–1.000 người ngồi tại bàn
 
-Game sự kiện **nguyên bản** cho YEP 2026 của FPT Retail, cho **500–1.000 người chơi cùng lúc, ngồi yên tại bàn tiệc** — không ai phải đứng dậy đi lại trong bữa tiệc.
+Mỗi **bàn tiệc là một quốc gia** trên bản đồ chiến tranh chiếu trên màn hình LED.
+Cả bàn ngồi yên tại chỗ, bàn bạc và phân công nhiệm vụ mỗi vòng: sản xuất lương,
+tuyển quân, ra trận, thủ thành, xây thành, trinh sát, ngoại giao. Các quốc gia
+đánh chiếm lãnh thổ của nhau theo **chiến thuật thật — không có xúc xắc**:
+công thức sức công/sức thủ minh bạch, thắng thua do địa hình, lương thực,
+tinh thần, thành tri, liên minh và thông tin trinh sát quyết định.
+Thủ đô thất thủ thì quốc gia bị xóa sổ. **Bàn trụ lại cuối cùng thắng**;
+hết số vòng quy định thì xếp hạng theo lãnh thổ và sức mạnh còn lại,
+kèm giải Tướng giỏi nhất (điểm cống hiến cá nhân).
 
-Cả hội trường cùng điều khiển **một người khổng lồ** trên màn hình LED. Mỗi người là một **cơ bắp** của nó: tay trái, tay phải, chân trái, chân phải, đầu hoặc hông. Sân khấu ra lệnh nhảy từng nhịp, đúng nhóm cơ bắp đó phải gồng thật nhanh, nhóm khác mà bấm nham thì người khổng lồ giật giật. Càng nhiều người đúng nhịp, nó nhảy càng đẹp.
+## Cách chơi
 
-![Điện thoại người chơi](docs/img/gameplay-phone.png)
-![Người khổng lồ trên sân khấu](docs/img/stage.png)
+1. Quét QR tại bàn, nhập tên + **số bàn** (cả bàn cùng số = cùng quốc gia).
+2. Mỗi vòng (mặc định 35 giây bày binh): mỗi người chọn **một nhiệm vụ**.
+   - 🌾 **Sản xuất**: thêm lương. Hết lương thì quân đào ngũ, tinh thần sụt.
+   - 🎖 **Tuyển quân**: tốn vàng + lương, thêm quân.
+   - ⚔️ **Ra trận**: dồn quân đánh mục tiêu giáp biên được cả bàn bầu nhiều nhất.
+     Càng nhiều người ra trận sức công càng lớn — nhưng thủ đô càng trống.
+   - 🛡 **Thủ thành**: tăng sức thủ thủ đô vòng này.
+   - 🏰 **Xây thành**: tốn vàng, tăng sức thủ lâu dài.
+   - 🔭 **Trinh sát**: xem số quân/thành/lương thật của nước địch (không trinh sát
+     chỉ thấy ước lượng Yếu/Trung bình/Mạnh).
+   - 🤝 **Ngoại giao**: bầu liên minh; hai nước cùng bầu nhau thì ký ước 3 vòng,
+     không đánh nhau được, mỗi vòng được thêm lương/vàng giao thương.
+3. Hết giờ bày binh, mọi cuộc tấn công diễn ra **đồng thời** và hiện trên LED
+   kèm chiến báo ghi rõ sức công vs sức thủ của từng trận.
+4. Chiếm được đất thì lãnh thổ + sản lượng tăng; hạ thủ đô địch thì nước đó
+   bị xóa sổ và thu chiến lợi phẩm. Ba vòng cuối là "bão cuối trận":
+   sức công tăng mạnh, thành hao mòn, lương tiêu gấp đôi để phân thắng bại.
 
-## Cách chơi (một màn nhảy 5 phút)
+### Công thức (không ngẫu nhiên)
 
-1. Quét QR tại bàn, nhập tên + phòng ban → nhận một cơ bắp của người khổng lồ.
-2. LED và điện thoại cùng ra lệnh: *"GIƠ TAY PHẢI!"*, *"LẮC HÔNG!"*, *"GẬT ĐẦU + ĐÁ CHÂN TRÁI!"*…
-3. Đúng cơ của mình: **giữ nút GỒNG CƠ** càng nhanh càng tốt và giữ hết nhịp lệnh. Tay còn lại cứ múa theo cho cả bàn cười.
-4. Không phải lượt mình: **đừng chạm nút** — bấm nham là cơ sai giật, bị trừ điểm và đứt chuỗi.
-5. Thỉnh thoảng có lệnh bẫy **"ĐỨNG YÊN!"** (ai cũng phải thả nút) và **"TẤT CẢ NHẢY!"** (cả hội trường cùng gồng).
-6. Hết màn: **cơ bắp phản xạ + giữ nhịp giỏi nhất thắng**, kèm giải phòng ban đồng đều nhất (tính điểm trung bình/người).
-
-Nhịp lệnh tăng dần qua 4 chặng: Khởi động → Vào nhạc → Tăng tốc → Bão cơ bắp (lệnh combo 2 cơ cùng lúc, lệnh bẫy dày hơn). Thanh **Độ Sung** trên LED cho cả hội trường thấy mình đang nhảy đẹp hay đang làm nó giật.
-
-## Vì sao hợp bữa tiệc 500–1.000 người
-
-- **Ngồi yên tại bàn:** không di chuyển, không chen lấn, không loạn tiệc. Náo nhiệt đến từ 1.000 cánh tay múa tại chỗ và người khổng lồ trên LED.
-- **Ai cũng có vai từ giây đầu:** không chờ ghép trận, không bị loại, lệnh nào cũng có khoảng 1/6 hội trường phải phản xạ.
-- **Băng thông cực nhẹ:** lệnh nhảy vài giây một lần, tóm tắt điểm 1 lần/giây; tư thế người khổng lồ chỉ gửi cho màn hình sân khấu.
-- **Chống gian lận:** server chấm phản xạ, thời gian gồng và bấm nham; rớt mạng vào lại giữ nguyên cơ bắp và điểm.
-- **Khoảnh khắc để chụp ảnh/quay clip:** lúc "TẤT CẢ NHẢY!" hoặc Độ Sung chạm đỉnh, pháo giấy nổ trên LED và cả hội trường cùng múa.
+- Sức công = quân xuất trận × 1,25 × tinh thần × hệ số lương × hệ số địa hình
+  (đồng bằng 1 · rừng 0,92 · sông 0,88 · núi 0,82).
+- Sức thủ = quân ở nhà × (1 + thành/140) × tinh thần + thủ địa hình
+  (đồng bằng 0 · rừng 14 · sông 20 · núi 32) + người thủ thành × 13.
+  Đất tỉnh lẻ chỉ có 45% quân đồn trú, thủ đô 85% và cần công vượt thủ × 1,08.
+- Thương vong tỉ lệ với sức mạnh hai bên; đánh thắng vẫn mất quân.
+- Bàn đông/ít người được chuẩn hoá sản lượng nhiệm vụ để không lệch quá nhiều.
 
 ## Chạy thử
 
 ```bash
 npm install
-npm run demo        # server + 240 bot làm cơ bắp cho người khổng lồ nhảy
-# Mở http://localhost:3000            -> điện thoại người chơi
-# Mở http://localhost:3000/stage.html  -> người khổng lồ trên LED
-npm run smoke       # test tự động: nhận cơ bắp, gồng đúng lệnh, điểm tăng
+npm run demo        # 36 quốc gia bot tự đánh nhau, mở http://localhost:3000 và /stage.html
+npm start           # chạy thật (đặt biến môi trường theo .env.example)
 ```
 
-## Vận hành sự kiện thật
+## Chạy sự kiện thật
 
-```bash
-ADMIN_TOKEN="<chuỗi-bí-mật-dài>" DEMO_BOTS=0 EVENT_LOBBY=1 npm start
-```
+Xem `docs/EVENT-OPS.md`: đặt `ADMIN_TOKEN`, `EVENT_LOBBY=1`, MC khai chiến bằng
+`POST /admin/start`, xuất CSV kết quả bằng `GET /admin/export` khi kết thúc.
+Điểm và bản đồ nằm trong RAM — export ngay khi trao giải.
 
-| Lệnh MC/điều phối (header `x-admin-token`) | Tác dụng |
-|---|---|
-| `POST /admin/start` | Bắt đầu màn nhảy |
-| `POST /admin/pause` | Tạm dừng |
-| `POST /admin/finish` | Kết thúc sớm, hiện cơ bắp giỏi nhất |
-| `POST /admin/reset` | Màn nhảy mới |
-| `GET /admin/export` | Tải CSV kết quả trao giải |
-| `GET /health` | Kiểm tra server sống |
+## Kiểm chứng đã chạy
 
-Checklist ngày sự kiện: [docs/EVENT-OPS.md](docs/EVENT-OPS.md) · Kiến trúc chịu tải: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Smoke test: vào bàn → nhận quốc gia → ra lệnh đánh → nhận chiến báo + điểm.
+- Mô phỏng 36 quốc gia bot × 12 vòng: chiến tranh leo thang, 28/36 quốc gia bị
+  xóa sổ, còn 8 nước vào chung kết xếp hạng (bot đánh liều hơn người thật).
+- Load test 1.000 client / 100 bàn: 1000/1000 vào được, 0 lỗi,
+  ~0,97 KB/giây/client, ping p95 15 ms (cùng máy — chưa thay được diễn tập
+  mạng hội trường thật).
 
-## Cấu trúc repo
+## Cấu trúc
 
-```
-server.js            Server authoritative (Node + WebSocket, 1 dependency: ws)
-public/index.html    Điện thoại người chơi (cơ bắp, lệnh nhảy, nút gồng cơ)
-public/stage.html    Người khổng lồ nhảy trên LED + xếp hạng
-tools/smoke.mjs      Test gồng cơ đúng lệnh
-tools/loadtest.mjs   Mô phỏng 500–1.000 client cùng nhảy
-docs/                Kiến trúc + vận hành sự kiện
-Dockerfile           Đóng gói deploy VPS/cloud
-```
-
-## Việc còn lại trước YEP
-
-1. Danh sách phòng ban thật (sửa `<select id="dept">` trong `public/index.html`).
-2. Chốt độ dài màn nhảy, cơ cấu giải và nhạc nền MC phát kèm (game cố ý không phát nhạc từ điện thoại).
-3. Load test 1.000 client từ máy khác + diễn tập mạng tại hội trường, chốt phương án server/QR/kịch bản MC.
-4. Tùy chọn: thay người khổng lồ robot bằng linh vật/logo sự kiện trong `public/stage.html`.
+- `server.js` — server Node.js + WebSocket authoritative, dependency duy nhất `ws`.
+- `public/index.html` — điện thoại người chơi (hội đồng quân sự của bàn).
+- `public/stage.html` — bản đồ chiến tranh cho màn hình LED.
+- `tools/smoke.mjs`, `tools/loadtest.mjs` — kiểm chứng.
