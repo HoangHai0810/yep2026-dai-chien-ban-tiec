@@ -3,102 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Một Nghìn Ngọn Lửa — YEP 2026</title>
+<title>Chợ Phiên Không Tiền — YEP 2026</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 600px at 50% 110%,#431407 0%,#160b1e 55%,#070512 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
-  #top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-  .pill{background:rgba(20,12,32,.66);backdrop-filter:blur(8px);border:1px solid rgba(255,180,84,.25);border-radius:16px;padding:8px 13px}
+  html,body{margin:0;min-height:100%;background:radial-gradient(900px 560px at 50% -8%,#7c2d12 0%,#1c1030 52%,#0b0716 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 9px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+  #top{display:flex;justify-content:space-between;gap:10px;align-items:stretch}
+  .pill{background:rgba(24,14,40,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,190,90,.28);border-radius:15px;padding:7px 12px}
   #me{font-weight:800;line-height:1.3}
   #me small{display:block;font-weight:600;opacity:.75;font-size:12px}
-  #clock{text-align:right;font-weight:900;font-size:20px;line-height:1.25}
+  #clock{text-align:right;font-weight:900;font-size:18px;line-height:1.25}
   #clock small{display:block;font-size:12px;font-weight:700;opacity:.8}
-  #flameWrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
-  #flame{width:min(78vw,340px);height:min(52vh,420px)}
-  #scoreBig{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:26px;text-shadow:0 4px 24px rgba(0,0,0,.7);white-space:nowrap}
-  #scoreBig small{display:block;font-size:12.5px;font-weight:700;opacity:.85;letter-spacing:.06em}
-  #flameBar{height:12px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:4px 2px 12px}
-  #flameFill{height:100%;width:65%;background:linear-gradient(90deg,#b91c1c,#f97316,#facc15,#fff7cc);border-radius:99px;transition:width .35s}
-  #meter{position:relative;height:34px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);border-radius:99px;margin-bottom:12px;overflow:hidden}
-  #goldZone{position:absolute;top:0;bottom:0;left:44.5%;width:11%;background:rgba(250,204,21,.85);box-shadow:0 0 22px rgba(250,204,21,.9)}
-  #goodZone{position:absolute;top:0;bottom:0;left:36%;width:28%;background:rgba(249,115,22,.35)}
-  #needle{position:absolute;top:2px;bottom:2px;width:6px;border-radius:99px;background:#fff;box-shadow:0 0 14px #fff;left:0}
-  #actions{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}
-  button.act{border:0;border-radius:18px;padding:16px 6px;font-size:14.5px;font-weight:900;cursor:pointer;color:#fff;line-height:1.25;touch-action:none;user-select:none;-webkit-user-select:none}
-  button.act small{display:block;font-size:10.5px;white-space:normal;font-weight:700;opacity:.85}
-  #stokeBtn{background:linear-gradient(135deg,#f97316,#f59e0b);color:#2a1400;box-shadow:0 14px 34px rgba(249,115,22,.4)}
-  #shieldBtn{background:linear-gradient(135deg,#2563eb,#38bdf8);box-shadow:0 14px 34px rgba(56,189,248,.3)}
-  #shieldBtn.on{outline:3px solid #fff;filter:brightness(1.25)}
-  #rescueBtn{background:linear-gradient(135deg,#db2777,#a855f7);box-shadow:0 14px 34px rgba(219,39,119,.32)}
-  #rescueBtn:disabled{opacity:.42;box-shadow:none}
-  button.act:active{transform:scale(.96)}
-  #banner{position:fixed;z-index:12;top:calc(env(safe-area-inset-top) + 92px);font-size:16px;max-width:94vw;white-space:normal;left:50%;transform:translateX(-50%) translateY(-14px);opacity:0;transition:.3s;font-weight:900;font-size:19px;text-align:center;pointer-events:none}
+  #myCode{margin:9px 0 2px;text-align:center;background:linear-gradient(135deg,#f59e0b,#f97316);color:#2a1400;border-radius:18px;padding:8px 10px;box-shadow:0 16px 38px rgba(249,115,22,.35)}
+  #myCode small{display:block;font-weight:800;font-size:11px;letter-spacing:.1em}
+  #myCode b{font-size:34px;letter-spacing:.22em;line-height:1.05}
+  #myCode span{display:block;font-weight:700;font-size:12px}
+  h2{font-size:13.5px;letter-spacing:.06em;margin:10px 2px 6px;opacity:.92}
+  #combo{background:rgba(24,14,40,.72);border:1.5px solid rgba(250,204,21,.4);border-radius:18px;padding:10px}
+  #comboName{font-weight:900;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+  #comboItems{display:flex;gap:7px;margin-top:7px}
+  .need{flex:1;text-align:center;background:rgba(255,255,255,.07);border-radius:13px;padding:7px 3px;font-size:12px;font-weight:700;line-height:1.35;opacity:.62}
+  .need i{display:block;font-size:24px;font-style:normal}
+  .need.have{opacity:1;background:rgba(34,197,94,.22);outline:2px solid #22c55e}
+  #cashBtn{width:100%;margin-top:11px;padding:15px;border:0;border-radius:15px;background:linear-gradient(90deg,#22c55e,#84cc16);color:#0c2200;font-size:17px;font-weight:900;cursor:pointer;display:none}
+  #hand{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.18);border-radius:17px;padding:9px 10px;text-align:center;cursor:pointer;position:relative}
+  .card i{display:block;font-size:34px;font-style:normal;line-height:1.15}
+  .card b{display:block;font-size:14px;line-height:1.3}
+  .card small{opacity:.78;font-weight:700}
+  .card .price{position:absolute;top:9px;right:9px;background:rgba(0,0,0,.42);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:900;color:#fde68a}
+  .card.needed{outline:2.5px solid #facc15;box-shadow:0 0 24px rgba(250,204,21,.35)}
+  .card.selGive{outline:3px solid #38bdf8;background:rgba(56,189,248,.2)}
+  .card.selWant{outline:3px solid #f472b6;background:rgba(244,114,182,.2)}
+  #tradeBox{background:rgba(24,14,40,.72);border:1px solid rgba(255,190,90,.28);border-radius:18px;padding:10px}
+  #codeRow{display:flex;gap:9px}
+  #codeInput{flex:1;min-width:0;padding:10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.09);color:#fff;font-size:19px;font-weight:900;letter-spacing:.3em;text-align:center;outline:none}
+  button.primary{padding:10px 15px;border:0;border-radius:14px;background:linear-gradient(90deg,#f97316,#f59e0b);color:#2a1400;font-size:16px;font-weight:900;cursor:pointer}
+  #traderInfo{margin-top:11px;font-weight:800;display:none}
+  #traderHand{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+  #traderHand .card{padding:7px 3px;border-radius:13px}
+  #traderHand .card i{font-size:25px}
+  #traderHand .card b{font-size:11px;line-height:1.25}
+  #traderHand .card small{display:none}
+  #traderHand .card .price{position:static;display:inline-block;margin-bottom:2px;font-size:10.5px;padding:1px 6px}
+  #offerBtn{width:100%;margin-top:12px;padding:15px;border:0;border-radius:15px;background:linear-gradient(90deg,#db2777,#a855f7);color:#fff;font-size:17px;font-weight:900;cursor:pointer;display:none}
+  #offerBtn:disabled{opacity:.45}
+  #hint{font-size:12px;opacity:.82;line-height:1.42;margin-top:7px}
+  #banner{position:fixed;z-index:30;bottom:calc(env(safe-area-inset-bottom) + 12px);left:50%;transform:translateX(-50%) translateY(16px);width:min(540px,94vw);opacity:0;transition:.3s;font-weight:800;font-size:15.5px;text-align:center;pointer-events:none;line-height:1.45}
   #banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #ember{position:fixed;z-index:14;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;border:3px solid #fde68a;background:radial-gradient(circle,#fff7cc 0%,#facc15 42%,rgba(249,115,22,.0) 72%);box-shadow:0 0 44px rgba(250,204,21,.95);display:none;cursor:pointer;animation:emberPulse .45s infinite alternate}
-  @keyframes emberPulse{from{transform:scale(.86)}to{transform:scale(1.12)}}
-  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 620px at 50% 115%,#7c2d12 0%,#160b1e 55%,#070512 100%)}
-  .card{width:min(450px,100%);background:rgba(22,13,34,.92);border:1px solid rgba(255,180,84,.3);border-radius:26px;padding:26px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center}
-  h1{margin:0;font-size:33px;line-height:1.2}
-  h1 .fire{background:linear-gradient(90deg,#f97316,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{opacity:.88;line-height:1.55;margin:11px 0 17px;font-size:15px}
-  .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 17px;text-align:left}
-  .step{background:rgba(255,255,255,.07);border-radius:15px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4}
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 620px at 50% -8%,#7c2d12 0%,#1c1030 55%,#0b0716 100%);overflow:auto}
+  .cardBox{width:min(460px,100%);background:rgba(24,14,40,.94);border:1px solid rgba(255,190,90,.32);border-radius:26px;padding:26px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center}
+  h1{margin:0;font-size:34px;line-height:1.18}
+  h1 .hot{background:linear-gradient(90deg,#f97316,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{opacity:.9;line-height:1.55;margin:11px 0 16px;font-size:15px}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;text-align:left}
+  .step{background:rgba(255,255,255,.07);border-radius:15px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.42}
   .step i{font-style:normal;font-size:19px;margin-right:5px}
-  input,select{width:100%;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
+  input.name,select{width:100%;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
   select option{color:#111}
-  button.primary{width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(90deg,#f97316,#f59e0b);color:#2a1400;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 12px 30px rgba(245,158,11,.35)}
+  button.big{width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(90deg,#f97316,#f59e0b);color:#2a1400;font-size:18px;font-weight:900;cursor:pointer}
+  #offerModal{display:none;z-index:40}
+  .swap{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0;font-size:15px;font-weight:800}
+  .swap .box{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;flex:1}
+  .swap .box i{display:block;font-size:40px;font-style:normal}
+  .rowBtns{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+  #declineBtn{padding:15px;border:1.5px solid rgba(255,255,255,.3);border-radius:15px;background:transparent;color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+  #acceptBtn{padding:15px;border:0;border-radius:15px;background:linear-gradient(90deg,#22c55e,#84cc16);color:#0c2200;font-size:16px;font-weight:900;cursor:pointer}
   #finished{display:none}
   #winnerList{text-align:left;margin:14px 0;font-size:16px;line-height:1.9}
-  .floatScore{position:fixed;z-index:15;font-weight:900;font-size:24px;color:#fde68a;text-shadow:0 3px 16px rgba(0,0,0,.7);pointer-events:none;transition:all .9s ease-out}
+  #goldenTag{display:none;background:linear-gradient(90deg,#facc15,#f59e0b);color:#2a1400;font-weight:900;border-radius:14px;padding:11px;margin:0 0 12px;text-align:center}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="top">
-    <div class="pill" id="me"><span id="myName">Một Nghìn Ngọn Lửa</span><small id="myDept">YEP 2026</small></div>
-    <div class="pill" id="clock"><span id="remain">8:00</span><small id="stageLabel">🔥 Nhóm lửa</small></div>
+    <div class="pill" id="me"><span id="myName">Chợ Phiên Không Tiền</span><small id="myDept">YEP 2026</small></div>
+    <div class="pill" id="clock"><span id="remain">10:00</span><small id="scoreLine">⭐ 0 điểm</small></div>
   </div>
-  <div id="flameWrap">
-    <canvas id="flame" width="680" height="840"></canvas>
-    <div id="scoreBig">✨ 0<small>ĐIỂM TIA LỬA</small></div>
+  <div id="goldenTag">🌟 BẠN ĐANG LÀ KHÁCH VÀNG — ai giao dịch với bạn, cả hai +25 điểm!</div>
+  <div id="myCode"><small>MÃ GIAN HÀNG CỦA BẠN — GIƠ CHO NGƯỜI MUỐN ĐỔI ĐỒ</small><b id="codeText">----</b><span>Đứng dậy, đi tìm người có món bạn cần và mặc cả nhé!</span></div>
+
+  <h2>🎯 DANH SÁCH MUA SẮM BÍ MẬT</h2>
+  <div id="combo">
+    <div id="comboName"><span id="comboTitle">Combo</span><span id="comboReward"></span></div>
+    <div id="comboItems"></div>
+    <button id="cashBtn">🎉 CHỐT ĐƠN — NHẬN ĐIỂM!</button>
   </div>
-  <div id="flameBar"><div id="flameFill"></div></div>
-  <div id="meter"><div id="goodZone"></div><div id="goldZone"></div><div id="needle"></div></div>
-  <div id="actions">
-    <button class="act" id="stokeBtn">🔥 QUẠT LỬA<small>bấm khi kim vào vùng vàng</small></button>
-    <button class="act" id="shieldBtn">🛡 CHE GIÓ<small>giữ khi gió thổi</small></button>
-    <button class="act" id="rescueBtn" disabled>💞 TRUYỀN LỬA<small>cứu đồng đội sắp tắt</small></button>
+
+  <h2>🛍 GIAN HÀNG CỦA BẠN <span style="opacity:.65;letter-spacing:0">(thẻ viền vàng là món thuộc combo)</span></h2>
+  <div id="hand"></div>
+
+  <h2>🤝 ĐỔI ĐỒ VỚI NGƯỜI BÊN CẠNH</h2>
+  <div id="tradeBox">
+    <div id="codeRow">
+      <input id="codeInput" inputmode="numeric" maxlength="5" placeholder="MÃ 4 SỐ">
+      <button class="primary" id="lookupBtn">Xem gian hàng</button>
+    </div>
+    <div id="traderInfo"></div>
+    <div id="traderHand"></div>
+    <button id="offerBtn" disabled>Chọn 1 món của bạn + 1 món của bạn kia</button>
+    <div id="hint">Cách đổi: hỏi mã gian hàng của người đối diện → nhập mã → chạm chọn món bạn đưa và món bạn muốn nhận → gửi lời mời → bạn kia bấm đồng ý trên điện thoại của họ. Mặc cả bằng miệng cho vui, chốt bằng điện thoại cho chắc!</div>
   </div>
 </div>
 <div class="pill" id="banner"></div>
-<button id="ember" aria-label="Hứng tia lửa"></button>
 
 <div class="overlay" id="join">
-  <div class="card">
-    <h1>MỘT NGHÌN<br><span class="fire">NGỌN LỬA</span> 🔥</h1>
-    <p class="sub">Mỗi người giữ một ngọn lửa trên điện thoại. Ngọn lửa của cả 500–1.000 người sẽ xếp thành <b>phượng hoàng lửa</b> trên màn hình sân khấu — lửa của bạn càng sáng, phượng hoàng càng rực rỡ.</p>
+  <div class="cardBox">
+    <h1>CHỢ PHIÊN<br><span class="hot">KHÔNG TIỀN</span> 🛍</h1>
+    <p class="sub">Cả hội trường biến thành một phiên chợ. Bạn nhận 4 thẻ hàng và một danh sách mua sắm bí mật — muốn đủ combo, bạn phải <b>đứng dậy đi tìm người thật để đổi đồ</b>. Không tiền, chỉ có mặc cả!</p>
     <div class="steps">
-      <div class="step"><i>🔥</i>Quạt lửa đúng nhịp vùng vàng</div>
-      <div class="step"><i>🌬</i>Gió thổi thì giữ nút che gió</div>
-      <div class="step"><i>✨</i>Tia lửa rơi xuống, chạm để hứng</div>
-      <div class="step"><i>💞</i>Lửa mạnh thì truyền cứu đồng đội</div>
+      <div class="step"><i>🎯</i>Xem combo bí mật cần 3 món</div>
+      <div class="step"><i>🚶</i>Đi tìm người có món bạn cần</div>
+      <div class="step"><i>🤝</i>Nhập mã gian hàng, đổi 1 lấy 1</div>
+      <div class="step"><i>🎉</i>Đủ combo thì chốt đơn lấy điểm</div>
     </div>
-    <input id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="name">
+    <input class="name" id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="name">
     <select id="dept">
       <option>Kinh doanh</option><option>Marketing</option><option>Vận hành</option>
       <option>CNTT</option><option>Nhân sự</option><option>Tài chính</option>
       <option>Chăm sóc khách hàng</option><option>Khách mời</option>
     </select>
-    <button class="primary" id="joinBtn">🔥 THẮP LỬA CỦA TÔI</button>
-    <p class="sub" style="font-size:12.5px;margin:12px 0 0">Ai tích nhiều điểm tia lửa nhất khi phượng hoàng bay lên sẽ thắng.<br>Phòng ban giữ lửa tốt nhất cũng có giải riêng.</p>
+    <button class="big" id="joinBtn">🏮 MỞ GIAN HÀNG</button>
+    <p class="sub" style="font-size:12.5px;margin:12px 0 0">Cẩn thận: giá thị trường nhảy liên tục, và có một <b>khách vàng bí ẩn</b> lẫn trong đám đông — đổi đồ với họ là cả hai được thưởng.</p>
+  </div>
+</div>
+
+<div class="overlay" id="offerModal">
+  <div class="cardBox">
+    <h1 style="font-size:25px">🤝 Có người muốn đổi đồ!</h1>
+    <p class="sub" id="offerFrom"></p>
+    <div class="swap">
+      <div class="box"><small>BẠN NHẬN</small><i id="offerGiveIcon"></i><span id="offerGiveName"></span></div>
+      <div style="font-size:28px">⇄</div>
+      <div class="box"><small>BẠN ĐƯA</small><i id="offerWantIcon"></i><span id="offerWantName"></span></div>
+    </div>
+    <div class="rowBtns">
+      <button id="declineBtn">Chưa đổi</button>
+      <button id="acceptBtn">✅ Chốt đổi!</button>
+    </div>
   </div>
 </div>
 
 <div class="overlay" id="finished">
-  <div class="card">
-    <h1>🦅 PHƯỢNG HOÀNG<br><span class="fire">ĐÃ BAY LÊN!</span></h1>
-    <p class="sub" id="finishSub">Một nghìn ngọn lửa đã cùng nhau thắp sáng đêm nay.</p>
+  <div class="cardBox">
+    <h1>🏮 PHIÊN CHỢ<br><span class="hot">ĐÃ TAN!</span></h1>
+    <p class="sub">Ai là tay buôn giỏi nhất đêm nay?</p>
     <div id="winnerList"></div>
     <p class="sub" id="deptWinner"></p>
   </div>
@@ -107,197 +156,155 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-let ws = null, myId = null, flame = 70, score = 0, shielding = false;
-let serverOffset = 0, startedAt = Date.now(), stokePeriod = 1600;
-let windUntil = 0, windDir = 1, phase = 'lobby';
-$('name').value = localStorage.getItem('tf_name') || '';
-$('dept').value = localStorage.getItem('tf_dept') || 'Kinh doanh';
+let ws = null, myId = null, myHand = [], myCombo = null, score = 0;
+let trader = null, selGive = null, selWant = null, pendingOfferId = null;
+$('name').value = localStorage.getItem('cp_name') || '';
+$('dept').value = localStorage.getItem('cp_dept') || 'Kinh doanh';
 
-function banner(text, ms = 2400) {
+function banner(text, ms = 3200) {
   const b = $('banner'); b.textContent = text; b.classList.add('show');
   clearTimeout(b._h); b._h = setTimeout(() => b.classList.remove('show'), ms);
 }
-function floatScore(text, color) {
-  const el = document.createElement('div');
-  el.className = 'floatScore'; el.textContent = text; if (color) el.style.color = color;
-  el.style.left = (innerWidth / 2 - 30 + (Math.random() - .5) * 90) + 'px';
-  el.style.top = (innerHeight * 0.42) + 'px';
-  document.body.appendChild(el);
-  requestAnimationFrame(() => { el.style.transform = 'translateY(-84px) scale(1.18)'; el.style.opacity = '0'; });
-  setTimeout(() => el.remove(), 950);
+function cardHTML(c, cls) {
+  return `<div class="card ${cls || ''}" data-card="${c.cardId}">
+    <span class="price">${c.price}⭐</span><i>${c.icon}</i><b>${c.name}</b><small>${c.cat}</small></div>`;
 }
-function renderState() {
-  $('flameFill').style.width = flame + '%';
-  $('scoreBig').innerHTML = `✨ ${score}<small>ĐIỂM TIA LỬA · LỬA ${Math.round(flame)}</small>`;
+function renderState(m) {
+  if (m.hand) myHand = m.hand;
+  if (m.combo) myCombo = m.combo;
+  if (typeof m.score === 'number') score = m.score;
+  if (m.code) $('codeText').textContent = m.code;
+  $('scoreLine').textContent = `⭐ ${score} điểm`;
+  if ('isGolden' in m) $('goldenTag').style.display = m.isGolden ? 'block' : 'none';
+  if (myCombo) {
+    $('comboTitle').textContent = '🎯 ' + myCombo.name;
+    $('comboReward').textContent = '+' + myCombo.reward + '⭐';
+    $('comboItems').innerHTML = myCombo.items.map(i =>
+      `<div class="need ${i.have ? 'have' : ''}"><i>${i.icon}</i>${i.name}${i.have ? '<br>✅ Đã có' : '<br>Đang tìm…'}</div>`).join('');
+    $('cashBtn').style.display = myCombo.ready ? 'block' : 'none';
+    if (myCombo.ready) $('cashBtn').textContent = `🎉 CHỐT ĐƠN ${myCombo.name.toUpperCase()} — NHẬN ${myCombo.reward} ĐIỂM!`;
+  }
+  const needed = new Set((myCombo ? myCombo.items : []).filter(i => !i.have).map(i => i.itemId));
+  const inCombo = new Set((myCombo ? myCombo.items : []).map(i => i.itemId));
+  $('hand').innerHTML = myHand.map(c =>
+    cardHTML(c, `${inCombo.has(c.itemId) ? 'needed' : ''} ${selGive === c.cardId ? 'selGive' : ''}`)).join('');
+  document.querySelectorAll('#hand .card').forEach(el => {
+    el.onclick = () => { selGive = Number(el.dataset.card); renderState({}); renderTrader(); };
+  });
+  renderTrader();
 }
+function renderTrader() {
+  if (!trader) return;
+  $('traderInfo').style.display = 'block';
+  $('traderInfo').textContent = `🏮 Gian hàng của ${trader.name} (${trader.dept})${trader.isGolden ? ' 🌟 KHÁCH VÀNG!' : ''} — chạm món bạn muốn nhận:`;
+  const needed = new Set((myCombo ? myCombo.items : []).filter(i => !i.have).map(i => i.itemId));
+  $('traderHand').innerHTML = trader.hand.map(c =>
+    cardHTML(c, `${needed.has(c.itemId) ? 'needed' : ''} ${selWant === c.cardId ? 'selWant' : ''}`)).join('');
+  document.querySelectorAll('#traderHand .card').forEach(el => {
+    el.onclick = () => { selWant = Number(el.dataset.card); renderTrader(); };
+  });
+  const btn = $('offerBtn');
+  btn.style.display = 'block';
+  const give = myHand.find(c => c.cardId === selGive);
+  const want = trader.hand.find(c => c.cardId === selWant);
+  btn.disabled = !(give && want);
+  btn.textContent = give && want
+    ? `🤝 Đổi ${give.icon} ${give.name} lấy ${want.icon} ${want.name}`
+    : 'Chọn 1 món của bạn + 1 món của bạn kia';
+}
+function sendMsg(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(`${proto}//${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify({
     t: 'join', name: $('name').value.trim(), dept: $('dept').value,
-    token: localStorage.getItem('tf_token') || undefined,
+    token: localStorage.getItem('cp_token') || undefined,
   }));
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.t === 'joined') {
-      myId = m.id; flame = m.flame; score = m.score; phase = m.phase;
-      serverOffset = m.serverNow - Date.now();
-      startedAt = m.startedAt; stokePeriod = m.stokePeriodMs;
-      localStorage.setItem('tf_token', m.token);
+      myId = m.id;
+      localStorage.setItem('cp_token', m.token);
       $('myName').textContent = m.name; $('myDept').textContent = m.dept;
       $('join').style.display = 'none';
-      renderState();
-      banner(phase === 'lobby' ? '🎪 Chờ MC thắp lửa…' : '🔥 Giữ ngọn lửa của bạn thật sáng nhé!');
+      renderState(m);
+      banner(m.phase === 'lobby' ? '🎪 Phiên chợ sắp mở — xem combo bí mật và chuẩn bị đi tìm người đổi đồ!' : '🏮 Phiên chợ đang mở — đứng dậy đi đổi đồ thôi!');
     }
-    else if (m.t === 'state') {
-      flame = m.flame; score = m.score;
-      $('rescueBtn').disabled = !m.canRescue;
-      renderState();
-    }
+    else if (m.t === 'state') renderState(m);
     else if (m.t === 'summary') {
-      phase = m.phase;
-      // MC bam bat dau sau khi da vao phong cho: dong bo lai nhip quat lua
-      if (m.startedAt) { startedAt = m.startedAt; serverOffset = m.serverNow - Date.now(); stokePeriod = m.stokePeriodMs || stokePeriod; }
       const mm = Math.floor(m.remainSec / 60), ss = String(m.remainSec % 60).padStart(2, '0');
       $('remain').textContent = `${mm}:${ss}`;
-      $('stageLabel').textContent = m.stageLabel;
-      if (m.wind) { windUntil = Date.now() + m.wind.remainMs; windDir = m.wind.dir; }
+      if (m.market && myHand.length) {
+        const mul = Object.fromEntries(m.market.map(c => [c.cat, c.mul]));
+        let changed = false;
+        for (const c of myHand) {
+          const price = Math.round((c.value || c.price) * (mul[c.cat] || 1));
+          if (price !== c.price) { c.price = price; changed = true; }
+        }
+        if (changed) renderState({});
+      }
     }
-    else if (m.t === 'stokeResult') {
-      flame = m.flame; score = m.score; renderState();
-      if (m.grade === 'perfect') { floatScore('🌟 HOÀN HẢO +3'); if (navigator.vibrate) navigator.vibrate([25, 35, 55]); }
-      else if (m.grade === 'good') floatScore('+1', '#fdba74');
-      else if (m.grade === 'miss') floatScore('💨 Lệch nhịp', '#cbd5e1');
+    else if (m.t === 'marketEvent') banner(m.text, 5200);
+    else if (m.t === 'golden') { banner(m.text, 6000); $('goldenTag').style.display = 'block'; if (navigator.vibrate) navigator.vibrate([50, 50, 120]); }
+    else if (m.t === 'trader') {
+      if (!m.ok) { banner('⚠️ ' + m.reason); trader = null; $('traderHand').innerHTML = ''; $('traderInfo').style.display = 'none'; $('offerBtn').style.display = 'none'; }
+      else { trader = m; selWant = null; renderTrader(); }
     }
-    else if (m.t === 'wind') {
-      windUntil = Date.now() + m.durationMs; windDir = m.dir;
-      banner(m.dir < 0 ? '🌬💨 GIÓ THỔI TỪ PHẢI — GIỮ CHE GIÓ!' : '💨🌬 GIÓ THỔI TỪ TRÁI — GIỮ CHE GIÓ!', 3200);
-      if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
+    else if (m.t === 'offerResult') {
+      banner(m.ok ? `📨 Đã gửi lời mời đổi đồ cho ${m.targetName} — chờ bạn ấy chốt!` : '⚠️ ' + m.reason);
     }
-    else if (m.t === 'ember') {
-      const e = $('ember');
-      e.style.left = (m.x * innerWidth) + 'px';
-      e.style.top = (m.y * innerHeight) + 'px';
-      e.style.display = 'block';
-      e.dataset.id = m.id;
-      clearTimeout(e._h);
-      e._h = setTimeout(() => { e.style.display = 'none'; }, m.windowMs);
+    else if (m.t === 'offerReceived') {
+      pendingOfferId = m.offerId;
+      $('offerFrom').textContent = `${m.fromName} (${m.fromDept}) muốn đổi với bạn:`;
+      $('offerGiveIcon').textContent = m.give.icon;
+      $('offerGiveName').textContent = `${m.give.name} (${m.give.price}⭐)`;
+      $('offerWantIcon').textContent = m.want.icon;
+      $('offerWantName').textContent = `${m.want.name} (${m.want.price}⭐)`;
+      $('offerModal').style.display = 'flex';
+      if (navigator.vibrate) navigator.vibrate([45, 45, 90]);
     }
-    else if (m.t === 'emberCaught') {
-      flame = m.flame; score = m.score; renderState();
-      floatScore('✨ HỨNG TIA LỬA +5');
-      if (navigator.vibrate) navigator.vibrate(45);
+    else if (m.t === 'tradeResult') {
+      $('offerModal').style.display = 'none';
+      if (m.hand) renderState(m);
+      banner(m.ok
+        ? `🤝 Đổi đồ thành công với ${m.withName}!${m.bonus ? ` 🌟 Khách vàng: cả hai +${m.bonus} điểm!` : ''}`
+        : '⚠️ ' + m.reason);
+      if (m.ok && navigator.vibrate) navigator.vibrate([35, 40, 70]);
+      trader = null; selGive = null; selWant = null;
+      $('traderHand').innerHTML = ''; $('traderInfo').style.display = 'none'; $('offerBtn').style.display = 'none';
+      renderState({});
     }
-    else if (m.t === 'rescueResult') {
-      if (m.ok) { flame = m.flame; score = m.score; renderState(); banner(`💞 Bạn vừa truyền lửa cứu ${m.targetName} (${m.targetDept}) +8`); }
-      else banner('⚠️ ' + m.reason, 2000);
-    }
-    else if (m.t === 'rescued') {
-      flame = m.flame; renderState();
-      banner(`💞 ${m.fromName} vừa truyền lửa cho bạn!`);
-      if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+    else if (m.t === 'comboResult') {
+      if (m.hand) renderState(m);
+      banner(m.ok ? `🎉 CHỐT ĐƠN ${m.combo} — +${m.reward} điểm! Nhận combo bí mật mới rồi, đi chợ tiếp!` : '⚠️ ' + m.reason, 4600);
+      if (m.ok && navigator.vibrate) navigator.vibrate([60, 60, 60, 60, 160]);
     }
     else if (m.t === 'finished') {
       $('winnerList').innerHTML = (m.top || []).slice(0, 5).map((p, i) =>
-        `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} <b>${p.name}</b> (${p.dept}) — ${p.score} điểm</div>`).join('');
-      if (m.depts && m.depts[0]) $('deptWinner').textContent = `🏢 Phòng ban giữ lửa tốt nhất: ${m.depts[0].dept} (${m.depts[0].score} điểm)`;
+        `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} <b>${p.name}</b> (${p.dept}) — ${p.score} điểm · ${p.combosDone} combo</div>`).join('');
+      if (m.depts && m.depts[0]) $('deptWinner').textContent = `🏢 Phòng ban buôn bán giỏi nhất: ${m.depts[0].dept} (${m.depts[0].score} điểm)`;
       $('finished').style.display = 'flex';
     }
   };
-  ws.onclose = () => { if (myId) { banner('📡 Mất kết nối — đang vào lại, điểm vẫn giữ…', 4000); setTimeout(connect, 1200); } };
+  ws.onclose = () => { if (myId) { banner('📡 Mất kết nối — đang vào lại gian hàng, điểm vẫn giữ…', 4000); setTimeout(connect, 1200); } };
 }
 $('joinBtn').onclick = () => {
   if (!$('name').value.trim()) { $('name').focus(); $('name').placeholder = 'Nhập tên trước đã nhé!'; return; }
-  localStorage.setItem('tf_name', $('name').value.trim());
-  localStorage.setItem('tf_dept', $('dept').value);
+  localStorage.setItem('cp_name', $('name').value.trim());
+  localStorage.setItem('cp_dept', $('dept').value);
   connect();
 };
-if (localStorage.getItem('tf_token') && localStorage.getItem('tf_name')) connect();
+if (localStorage.getItem('cp_token') && localStorage.getItem('cp_name')) connect();
 
-function sendMsg(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
-$('stokeBtn').addEventListener('pointerdown', e => { e.preventDefault(); sendMsg({ t: 'stoke' }); });
-const shieldBtn = $('shieldBtn');
-function setShield(on) {
-  if (shielding === on) return;
-  shielding = on;
-  shieldBtn.classList.toggle('on', on);
-  sendMsg({ t: 'shield', on });
-}
-shieldBtn.addEventListener('pointerdown', e => { e.preventDefault(); shieldBtn.setPointerCapture(e.pointerId); setShield(true); });
-shieldBtn.addEventListener('pointerup', () => setShield(false));
-shieldBtn.addEventListener('pointercancel', () => setShield(false));
-$('rescueBtn').addEventListener('pointerdown', e => { e.preventDefault(); sendMsg({ t: 'rescue' }); });
-$('ember').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  sendMsg({ t: 'catchEmber', id: Number(e.currentTarget.dataset.id) });
-  e.currentTarget.style.display = 'none';
-});
-
-// Kim quạt lửa + ngọn lửa vẽ bằng canvas.
-const fc = $('flame'), fx = fc.getContext('2d');
-const sparks = Array.from({ length: 42 }, () => ({ a: Math.random() * 7, r: Math.random(), s: .4 + Math.random() }));
-function drawFlame(now) {
-  requestAnimationFrame(drawFlame);
-  // Kim nhịp: đồng bộ theo giờ server để vùng vàng khớp lúc chấm điểm.
-  const serverNow = Date.now() + serverOffset;
-  const pos = phase === 'playing' ? (((serverNow - startedAt) % stokePeriod) + stokePeriod) % stokePeriod / stokePeriod : 0.5;
-  $('needle').style.left = `calc(${(pos * 100).toFixed(2)}% - 3px)`;
-
-  const W = fc.width, H = fc.height, cx = W / 2, baseY = H * 0.86;
-  fx.clearRect(0, 0, W, H);
-  const strength = Math.max(0.04, flame / 100);
-  const windLean = Date.now() < windUntil ? windDir * (shielding ? 26 : 92) : 0;
-  // Hào quang
-  const glow = fx.createRadialGradient(cx, baseY - 150 * strength, 10, cx, baseY - 150 * strength, 330 * strength + 60);
-  glow.addColorStop(0, `rgba(249,115,22,${0.5 * strength})`);
-  glow.addColorStop(1, 'rgba(249,115,22,0)');
-  fx.fillStyle = glow;
-  fx.fillRect(0, 0, W, H);
-  // Ba lớp lửa
-  const layers = [
-    { w: 178, h: 575, color: 'rgba(220,38,38,.88)' },
-    { w: 130, h: 455, color: 'rgba(249,115,22,.92)' },
-    { w: 80, h: 330, color: 'rgba(250,204,21,.96)' },
-    { w: 42, h: 205, color: 'rgba(255,247,204,.98)' },
-  ];
-  layers.forEach((L, i) => {
-    const flick = Math.sin(now / (95 + i * 37) + i * 2.1) * 13 + Math.sin(now / 53 + i) * 6;
-    const h = L.h * (0.28 + 0.72 * strength) + flick;
-    const w = L.w * (0.45 + 0.55 * strength);
-    const tipX = cx + windLean * (1 - i * 0.16) + flick * 1.4;
-    fx.fillStyle = L.color;
-    fx.beginPath();
-    fx.moveTo(cx - w, baseY);
-    fx.bezierCurveTo(cx - w * 0.92, baseY - h * 0.42, tipX - w * 0.28, baseY - h * 0.72, tipX, baseY - h);
-    fx.bezierCurveTo(tipX + w * 0.28, baseY - h * 0.72, cx + w * 0.92, baseY - h * 0.42, cx + w, baseY);
-    fx.quadraticCurveTo(cx, baseY + 34, cx - w, baseY);
-    fx.fill();
-  });
-  // Tia lửa bay lên
-  fx.fillStyle = 'rgba(253,224,71,.9)';
-  for (const s of sparks) {
-    s.r += 0.0035 * s.s * (0.4 + strength);
-    if (s.r > 1) { s.r = 0; s.a = Math.random() * 7; }
-    const x = cx + Math.sin(s.a + now / 700) * 95 * s.r + windLean * s.r * 1.6;
-    const y = baseY - s.r * 430 * strength - 12;
-    fx.globalAlpha = (1 - s.r) * strength;
-    fx.beginPath(); fx.arc(x, y, 3.4 - s.r * 2, 0, 7); fx.fill();
-  }
-  fx.globalAlpha = 1;
-  // Khiên che gió
-  if (shielding) {
-    fx.strokeStyle = 'rgba(125,211,252,.85)';
-    fx.lineWidth = 7;
-    fx.beginPath(); fx.arc(cx, baseY - 150, 205, Math.PI * 1.08, Math.PI * 1.92); fx.stroke();
-  }
-  if (flame <= 0 && phase === 'playing') {
-    fx.font = '900 40px system-ui'; fx.textAlign = 'center'; fx.fillStyle = '#fca5a5';
-    fx.fillText('LỬA ĐÃ TẮT — QUẠT ĐÚNG VÙNG VÀNG ĐỂ NHÓM LẠI!', cx, baseY - 250);
-  }
-}
-requestAnimationFrame(drawFlame);
-renderState();
+$('lookupBtn').onclick = () => sendMsg({ t: 'lookup', code: $('codeInput').value.trim() });
+$('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('lookupBtn').click(); });
+$('offerBtn').onclick = () => {
+  if (trader && selGive && selWant) sendMsg({ t: 'offer', code: trader.code, giveCardId: selGive, wantCardId: selWant });
+};
+$('cashBtn').onclick = () => sendMsg({ t: 'cashCombo' });
+$('acceptBtn').onclick = () => { sendMsg({ t: 'respondOffer', offerId: pendingOfferId, accept: true }); $('offerModal').style.display = 'none'; };
+$('declineBtn').onclick = () => { sendMsg({ t: 'respondOffer', offerId: pendingOfferId, accept: false }); $('offerModal').style.display = 'none'; };
 </script>
 </body>
 </html>

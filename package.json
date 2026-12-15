@@ -2,15 +2,15 @@
   "dependencies": {
     "ws": "^8.18.0"
   },
-  "description": "Mot Nghin Ngon Lua — original YEP 2026 event game for 500-1000 concurrent players: keep your flame alive, shield the wind, catch embers, rescue teammates, light the phoenix together.",
+  "description": "Cho Phien Khong Tien — original YEP 2026 event game for 500-1000 players: secret shopping combos, real in-hall bartering by stall codes, live market prices, a hidden golden customer.",
   "engines": {
     "node": ">=20"
   },
   "main": "server.js",
-  "name": "yep2026-thousand-flames",
+  "name": "yep2026-cho-phien-khong-tien",
   "private": true,
   "scripts": {
-    "demo": "DEMO_BOTS=60 node server.js",
+    "demo": "DEMO_BOTS=80 node server.js",
     "loadtest": "node tools/loadtest.mjs",
     "smoke": "node tools/smoke.mjs",
     "start": "node server.js"

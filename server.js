@@ -1,18 +1,14 @@
 'use strict';
 /*
- * Mot Nghin Ngon Lua (Thousand Flames) — server authoritative.
+ * Cho Phien Khong Tien — server authoritative.
  * Y tuong goc cho YEP 500-1000 nguoi:
- *  Moi nguoi giu mot ngon lua tren dien thoai. Lua tat dan theo thoi gian,
- *  gio thoi tung dot, tia lua roi xuong can hung, dong doi sap tat can cuu.
- *  Tren man hinh san khau, ngon lua cua tat ca moi nguoi xep thanh hinh
- *  chim phuong hoang dang bay len — cang nhieu nguoi giu lua sang,
- *  phuong hoang cang ruc ro. Ai tich nhieu diem tia lua nhat thang,
- *  phong ban giu lua tot nhat cung co giai.
- *
- * Scale: trang thai moi nguoi rat nhe. Server chi gui:
- *  - cho nguoi choi: trang thai ngon lua cua chinh ho (2Hz) + su kien rieng
- *  - cho san khau: 1 byte do sang/nguoi (2Hz) + tom tat xep hang (1Hz)
- * 1000 nguoi = vai chuc KB/giay tong cong, nhe hon game di chuyen rat nhieu.
+ *  Game khong nam tren man hinh dien thoai, game nam trong hoi truong.
+ *  Moi nguoi nhan 4 the hang + 1 danh sach mua sam bi mat (combo 3 mon).
+ *  Muon du combo thi phai dung day, di tim nguoi that, mac ca va trao doi
+ *  bang ma 4 so tren dien thoai cua nhau. Du combo thi "chot don" lay diem.
+ *  Bang gia tren san khau nhay theo thi truong: nganh hang nong gia tang,
+ *  khach vang bi an minh giua dam dong, tin don lam gia bien dong.
+ *  Ai nhieu diem nhat thang, phong ban giao dich tot nhat cung co giai.
  */
 const http = require('http');
 const fs = require('fs');
@@ -23,115 +19,124 @@ const { WebSocketServer } = require('ws');
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const DEMO_BOTS = Number(process.env.DEMO_BOTS || 0);
-const GAME_SEC = Number(process.env.GAME_SEC || 480); // van 8 phut
-const STOKE_PERIOD_MS = 2200;   // kim dong ho quet qua vung vang moi 1,6 giay
-const STOKE_COOLDOWN_MS = 650;
-const RESCUE_COOLDOWN_MS = 12000;
-const EMBER_WINDOW_MS = 2600;
+const GAME_SEC = Number(process.env.GAME_SEC || 600); // phien cho 10 phut
+const HAND_SIZE = 4;
+const OFFER_TTL_MS = 30000;
+
+const CATEGORIES = {
+  'Công nghệ': { color: '#38bdf8', icon: '📱' },
+  'Điện máy': { color: '#f97316', icon: '🧺' },
+  'Gia dụng': { color: '#22c55e', icon: '🏠' },
+  'Làm đẹp': { color: '#f472b6', icon: '💄' },
+};
+// value = gia co ban (diem), weight = do hiem (thap = hiem)
+const ITEMS = [
+  { id: 'phone', name: 'Điện thoại', icon: '📱', cat: 'Công nghệ', value: 60, weight: 5 },
+  { id: 'earbuds', name: 'Tai nghe', icon: '🎧', cat: 'Công nghệ', value: 35, weight: 9 },
+  { id: 'watch', name: 'Đồng hồ thông minh', icon: '⌚', cat: 'Công nghệ', value: 45, weight: 7 },
+  { id: 'speaker', name: 'Loa bluetooth', icon: '🔊', cat: 'Công nghệ', value: 30, weight: 9 },
+  { id: 'laptop', name: 'Laptop', icon: '💻', cat: 'Công nghệ', value: 90, weight: 3 },
+  { id: 'fridge', name: 'Tủ lạnh mini', icon: '🧊', cat: 'Điện máy', value: 70, weight: 4 },
+  { id: 'aircon', name: 'Điều hoà', icon: '❄️', cat: 'Điện máy', value: 85, weight: 3 },
+  { id: 'washer', name: 'Máy giặt', icon: '🧺', cat: 'Điện máy', value: 75, weight: 4 },
+  { id: 'airfryer', name: 'Nồi chiên', icon: '🍟', cat: 'Điện máy', value: 40, weight: 8 },
+  { id: 'purifier', name: 'Máy lọc không khí', icon: '🌬', cat: 'Điện máy', value: 50, weight: 6 },
+  { id: 'blender', name: 'Máy xay', icon: '🥤', cat: 'Gia dụng', value: 28, weight: 10 },
+  { id: 'kettle', name: 'Ấm siêu tốc', icon: '🫖', cat: 'Gia dụng', value: 22, weight: 11 },
+  { id: 'lamp', name: 'Đèn bàn', icon: '💡', cat: 'Gia dụng', value: 20, weight: 11 },
+  { id: 'vacuum', name: 'Robot hút bụi', icon: '🤖', cat: 'Gia dụng', value: 65, weight: 4 },
+  { id: 'massage', name: 'Ghế massage mini', icon: '💺', cat: 'Gia dụng', value: 80, weight: 3 },
+  { id: 'dryer', name: 'Máy sấy tóc', icon: '💨', cat: 'Làm đẹp', value: 26, weight: 10 },
+  { id: 'skincare', name: 'Bộ chăm sóc da', icon: '🧴', cat: 'Làm đẹp', value: 38, weight: 8 },
+  { id: 'perfume', name: 'Nước hoa', icon: '🌸', cat: 'Làm đẹp', value: 55, weight: 5 },
+  { id: 'lipstick', name: 'Son môi', icon: '💄', cat: 'Làm đẹp', value: 24, weight: 10 },
+  { id: 'mirror', name: 'Gương trang điểm LED', icon: '🪞', cat: 'Làm đẹp', value: 42, weight: 7 },
+];
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const COMBOS = [
+  { name: 'Combo Công Nghệ', items: ['phone', 'earbuds', 'watch'] },
+  { name: 'Combo Văn Phòng', items: ['laptop', 'speaker', 'lamp'] },
+  { name: 'Combo Bếp Nhà', items: ['airfryer', 'blender', 'kettle'] },
+  { name: 'Combo Mát Lạnh', items: ['fridge', 'aircon', 'purifier'] },
+  { name: 'Combo Giặt Giũ', items: ['washer', 'dryer', 'vacuum'] },
+  { name: 'Combo Làm Đẹp', items: ['skincare', 'perfume', 'lipstick'] },
+  { name: 'Combo Thư Giãn', items: ['massage', 'speaker', 'mirror'] },
+  { name: 'Combo Tân Gia', items: ['fridge', 'washer', 'lamp'] },
+  { name: 'Combo Sống Ảo', items: ['phone', 'mirror', 'perfume'] },
+  { name: 'Combo Khởi Nghiệp', items: ['laptop', 'phone', 'kettle'] },
+];
 
 let phase = process.env.EVENT_LOBBY === '1' ? 'lobby' : 'playing';
 let startedAt = Date.now();
-let wind = { active: false, dir: 1, until: 0, nextAt: Date.now() + 18000 };
 const players = new Map();
 const byToken = new Map();
-let playerSeq = 0;
+const byCode = new Map();
+const offers = new Map();
+let playerSeq = 0, cardSeq = 0, offerSeq = 0;
 const spectators = new Set();
+let recentTrades = [];
+let recentCombos = [];
 
-// ---------- Doi hinh phuong hoang ----------
-// Sinh ~1400 diem toa do (0..1) theo duong cong canh/than/duoi/dau,
-// tron thu tu de nguoi vao truoc rai deu khap hinh, phuong hoang hien dan.
-function buildFormation() {
-  const pts = [];
-  // bucket mau: 0=canh cam-do, 1=than vang, 2=duoi hong-tim, 3=dau trang-vang
-  const push = (x, y, c) => pts.push([+x.toFixed(4), +y.toFixed(4), c]);
-  for (const side of [-1, 1]) {
-    // Canh chinh: to day be mat giua duong cong tren va duoi
-    for (let i = 0; i < 520; i++) {
-      const t = Math.pow(Math.random(), 0.82);
-      const x = 0.5 + side * (0.045 + 0.445 * t);
-      const yTop = 0.50 - 0.40 * Math.sin(t * Math.PI * 0.60);
-      const thick = 0.17 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.95)) * (1 - t * 0.42);
-      push(x, yTop + Math.random() * thick, 0);
-    }
-    // Lop long canh duoi, cong xuong nhu song
-    for (let i = 0; i < 200; i++) {
-      const t = Math.random();
-      const x = 0.5 + side * (0.04 + 0.34 * t);
-      const yTop = 0.60 - 0.13 * Math.sin(t * Math.PI * 0.72);
-      push(x, yTop + Math.random() * 0.075 * (1 - t * 0.4), 0);
-    }
-  }
-  // Than: giot nuoc day dan
-  for (let i = 0; i < 340; i++) {
-    const t = Math.random();
-    const w = 0.062 * Math.sin(Math.PI * (0.08 + t * 0.84));
-    push(0.5 + (Math.random() - 0.5) * 2 * w, 0.27 + 0.40 * t, 1);
-  }
-  // Dau + mao + mo
-  for (let i = 0; i < 110; i++) {
-    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.038;
-    push(0.5 + Math.cos(a) * r, 0.225 + Math.sin(a) * r * 1.2, 3);
-  }
-  for (let i = 0; i < 70; i++) {
-    const t = Math.random(), side = Math.random() < 0.5 ? -1 : 1;
-    push(0.5 + side * 0.045 * t, 0.20 - 0.075 * Math.sin(t * Math.PI * 0.62), 3);
-  }
-  for (let i = 0; i < 36; i++) {
-    const t = Math.random();
-    push(0.5 + 0.035 + 0.045 * t, 0.235 + (Math.random() - 0.5) * 0.018 * (1 - t), 3);
-  }
-  // Duoi: 5 dai lua xoe ra, uon song
-  for (const off of [-0.20, -0.10, 0, 0.10, 0.20]) {
-    for (let i = 0; i < 150; i++) {
-      const t = Math.pow(Math.random(), 0.9);
-      const x = 0.5 + off * t + Math.sin(t * 4.6 + off * 14) * 0.020;
-      const w = 0.020 * (1 - t * 0.55);
-      push(x + (Math.random() - 0.5) * 2 * w, 0.64 + 0.33 * t, 2);
-    }
-  }
-  let seed = 20261215;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-  for (let i = pts.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [pts[i], pts[j]] = [pts[j], pts[i]];
-  }
-  return pts;
-}
-const FORMATION = buildFormation();
+// Thi truong: he so gia tung nganh, bien dong theo su kien + giao dich that.
+const market = {};
+for (const cat of Object.keys(CATEGORIES)) market[cat] = 1;
+let hotCat = null, hotUntil = 0, nextEventAt = Date.now() + 60000;
+let goldenId = null, goldenUntil = 0, nextGoldenAt = Date.now() + 90000;
+let lastEvent = '';
 
 function cleanText(s, max) {
   return String(s || '').replace(/[<>&"']/g, '').trim().slice(0, max);
 }
-function gamePhaseInfo(now = Date.now()) {
-  if (phase !== 'playing') return { name: phase, label: phase === 'lobby' ? 'Đang chờ MC thắp lửa' : phase === 'paused' ? 'Tạm dừng' : 'Kết thúc', decay: 0, scoreMul: 1, elapsed: 0, remain: GAME_SEC };
-  const elapsed = (now - startedAt) / 1000;
-  const remain = Math.max(0, GAME_SEC - elapsed);
-  const frac = elapsed / GAME_SEC;
-  if (frac < 0.18) return { name: 'kindling', label: '🔥 Nhóm lửa', decay: 1.6, scoreMul: 1, elapsed, remain };
-  if (frac < 0.45) return { name: 'wind', label: '🌬 Gió nổi lên', decay: 2.4, scoreMul: 1, elapsed, remain };
-  if (frac < 0.75) return { name: 'ember', label: '✨ Mưa tia lửa', decay: 3.0, scoreMul: 1, elapsed, remain };
-  return { name: 'phoenix', label: '🦅 Phượng hoàng trỗi dậy — điểm ×2', decay: 3.8, scoreMul: 2, elapsed, remain };
+function drawItem() {
+  const total = ITEMS.reduce((s, i) => s + i.weight, 0);
+  let r = Math.random() * total;
+  for (const item of ITEMS) { r -= item.weight; if (r <= 0) return item; }
+  return ITEMS[0];
+}
+function drawCard() {
+  const item = drawItem();
+  return { cardId: ++cardSeq, itemId: item.id };
+}
+function pickCombo(hand) {
+  // Uu tien combo da co san dung 1 mon: nguoi choi thay tien do ngay,
+  // con 2 mon phai di doi. Khong co thi chap nhan 0 mon, khong bao gio 2+.
+  const owned = new Set(hand.map(c => c.itemId));
+  let fallback = null;
+  for (let tries = 0; tries < 30; tries++) {
+    const combo = COMBOS[Math.floor(Math.random() * COMBOS.length)];
+    const have = combo.items.filter(id => owned.has(id)).length;
+    if (have === 1) return combo;
+    if (have === 0 && !fallback) fallback = combo;
+  }
+  return fallback || COMBOS[Math.floor(Math.random() * COMBOS.length)];
+}
+function makeCode() {
+  for (let i = 0; i < 200; i++) {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    if (!byCode.has(code)) return code;
+  }
+  return String(10000 + playerSeq);
 }
 function makePlayer(name, dept, isBot = false) {
   const id = ++playerSeq;
+  const hand = Array.from({ length: HAND_SIZE }, drawCard);
   const player = {
     id,
     name: cleanText(name, 24) || `Người chơi ${id}`,
     dept: cleanText(dept, 32) || 'Khách mời',
-    flame: 62 + Math.random() * 18,
-    score: 0, perfects: 0, embers: 0, rescues: 0, revived: 0,
-    shielding: false, emberUntil: 0, emberId: 0,
-    lastStokeAt: 0, lastRescueAt: 0, lastSurvivalAt: Date.now(),
-    formIdx: (id - 1) % FORMATION.length,
+    code: makeCode(),
+    hand, combo: pickCombo(hand),
+    score: 0, trades: 0, combosDone: 0,
     ws: null, isBot, msgWindow: [],
     token: crypto.randomBytes(18).toString('hex'),
     joinedAt: Date.now(),
   };
   players.set(id, player);
   byToken.set(player.token, id);
+  byCode.set(player.code, id);
   return player;
 }
-const BOT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khanh', 'Linh', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Trang', 'Tuấn', 'Vy', 'Huy', 'Mai', 'Sơn', 'Thảo', 'Đạt', 'Yến'];
+const BOT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khanh', 'Linh', 'Minh', 'Ngọc', 'Phúc', 'Quân', 'Trang', 'Tuấn', 'Vy', 'Huy', 'Mai', 'Sơn', 'Thảo', 'Đạt', 'Yến', 'Khoa', 'Lan', 'Nam', 'Oanh'];
 for (let i = 0; i < DEMO_BOTS; i++) {
   makePlayer(`${BOT_NAMES[i % BOT_NAMES.length]} (bot)`, ['Kinh doanh', 'Marketing', 'Vận hành', 'CNTT'][i % 4], true);
 }
@@ -139,199 +144,280 @@ for (let i = 0; i < DEMO_BOTS; i++) {
 function send(ws, obj) {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
 }
+function cardView(card) {
+  const item = ITEM_BY_ID[card.itemId];
+  return {
+    cardId: card.cardId, itemId: item.id, name: item.name, icon: item.icon, cat: item.cat,
+    price: Math.round(item.value * market[item.cat]), value: item.value,
+  };
+}
+function comboView(p) {
+  const owned = new Set(p.hand.map(c => c.itemId));
+  return {
+    name: p.combo.name,
+    items: p.combo.items.map(id => {
+      const item = ITEM_BY_ID[id];
+      return { itemId: id, name: item.name, icon: item.icon, cat: item.cat, have: owned.has(id) };
+    }),
+    ready: p.combo.items.every(id => owned.has(id)),
+    reward: comboReward(p.combo),
+  };
+}
+function comboReward(combo) {
+  const base = combo.items.reduce((s, id) => s + ITEM_BY_ID[id].value, 0);
+  const hotBonus = combo.items.some(id => ITEM_BY_ID[id].cat === hotCat) ? 1.5 : 1;
+  return Math.round(base * 1.6 * hotBonus);
+}
+function personalState(p) {
+  // Khong chua truong `t`: cac payload joined/tradeResult/comboResult spread
+  // object nay vao, neu co `t: 'state'` se ghi de loai tin nhan cua chung.
+  return {
+    code: p.code, score: p.score, trades: p.trades, combosDone: p.combosDone,
+    hand: p.hand.map(cardView), combo: comboView(p),
+    isGolden: goldenId === p.id && Date.now() < goldenUntil,
+  };
+}
 function leaderboard(limit = 10) {
   return [...players.values()]
-    .sort((a, b) => b.score - a.score || b.flame - a.flame || a.joinedAt - b.joinedAt)
+    .sort((a, b) => b.score - a.score || b.combosDone - a.combosDone || a.joinedAt - b.joinedAt)
     .slice(0, limit)
-    .map(p => ({ id: p.id, name: p.name, dept: p.dept, score: p.score, flame: Math.round(p.flame) }));
+    .map(p => ({ id: p.id, name: p.name, dept: p.dept, score: p.score, combosDone: p.combosDone, trades: p.trades }));
 }
 function deptLeaderboard(limit = 6) {
   const m = new Map();
   for (const p of players.values()) {
-    const d = m.get(p.dept) || { dept: p.dept, score: 0, players: 0, flameSum: 0 };
-    d.score += p.score; d.players++; d.flameSum += p.flame;
+    const d = m.get(p.dept) || { dept: p.dept, score: 0, players: 0, combos: 0 };
+    d.score += p.score; d.players++; d.combos += p.combosDone;
     m.set(p.dept, d);
   }
-  return [...m.values()]
-    .map(d => ({ dept: d.dept, score: d.score, players: d.players, avgFlame: Math.round(d.flameSum / Math.max(1, d.players)) }))
-    .sort((a, b) => b.score - a.score).slice(0, limit);
+  return [...m.values()].sort((a, b) => b.score - a.score).slice(0, limit);
 }
 function summary() {
-  const info = gamePhaseInfo();
-  const all = [...players.values()];
-  const avgFlame = all.length ? all.reduce((s, p) => s + p.flame, 0) / all.length : 0;
+  const elapsed = phase === 'playing' ? (Date.now() - startedAt) / 1000 : 0;
+  const golden = goldenId && Date.now() < goldenUntil ? players.get(goldenId) : null;
   return {
-    t: 'summary', phase, stage: info.name, stageLabel: info.label, startedAt, serverNow: Date.now(), stokePeriodMs: STOKE_PERIOD_MS,
-    remainSec: Math.ceil(info.remain), elapsedSec: Math.floor(info.elapsed),
-    playersOnline: all.filter(p => p.ws || p.isBot).length,
-    playersTotal: all.length,
-    avgFlame: Math.round(avgFlame),
-    litCount: all.filter(p => (p.ws || p.isBot) && p.flame > 12).length,
-    wind: wind.active ? { dir: wind.dir, remainMs: Math.max(0, wind.until - Date.now()) } : null,
+    t: 'summary', phase,
+    remainSec: Math.max(0, Math.ceil(GAME_SEC - elapsed)),
+    playersOnline: [...players.values()].filter(p => p.ws || p.isBot).length,
+    market: Object.entries(market).map(([cat, mul]) => ({ cat, icon: CATEGORIES[cat].icon, color: CATEGORIES[cat].color, mul: +mul.toFixed(2), hot: cat === hotCat && Date.now() < hotUntil })),
+    prices: ITEMS.map(i => ({ itemId: i.id, name: i.name, icon: i.icon, cat: i.cat, price: Math.round(i.value * market[i.cat]) }))
+      .sort((a, b) => b.price - a.price),
+    hotCat: Date.now() < hotUntil ? hotCat : null,
+    goldenHint: golden ? golden.dept : null,
+    lastEvent,
+    recentTrades: recentTrades.slice(0, 6),
+    recentCombos: recentCombos.slice(0, 4),
     top: leaderboard(10), depts: deptLeaderboard(6),
   };
 }
-function personalState(p) {
-  return {
-    t: 'state', flame: Math.round(p.flame), score: p.score,
-    shielding: p.shielding,
-    rescueReadyInMs: Math.max(0, RESCUE_COOLDOWN_MS - (Date.now() - p.lastRescueAt)),
-    canRescue: p.flame >= 55 && Date.now() - p.lastRescueAt >= RESCUE_COOLDOWN_MS,
+function broadcastSummary() {
+  // Dien thoai chi can dong ho + he so gia (~200 byte/giay); bang gia day du
+  // chi gui cho man hinh san khau. Gui ban day du cho 1000 dien thoai moi giay
+  // la tu ban vao chan mang hoi truong.
+  const full = summary();
+  const light = {
+    t: 'summary', phase: full.phase, remainSec: full.remainSec,
+    playersOnline: full.playersOnline, hotCat: full.hotCat,
+    goldenHint: full.goldenHint,
+    market: full.market.map(c => ({ cat: c.cat, mul: c.mul, hot: c.hot })),
   };
+  for (const p of players.values()) send(p.ws, light);
+  for (const ws of spectators) send(ws, full);
+}
+function broadcastEvent(text) {
+  lastEvent = text;
+  for (const p of players.values()) send(p.ws, { t: 'marketEvent', text });
+  for (const ws of spectators) send(ws, { t: 'marketEvent', text });
+  broadcastSummary();
 }
 
-function stoke(p) {
-  const now = Date.now();
-  if (phase !== 'playing' || p.shielding) return;
-  if (now - p.lastStokeAt < STOKE_COOLDOWN_MS) return;
-  p.lastStokeAt = now;
-  const pos = ((now - startedAt) % STOKE_PERIOD_MS) / STOKE_PERIOD_MS;
-  const dist = Math.abs(pos - 0.5);
-  const info = gamePhaseInfo(now);
-  let grade, flameGain, scoreGain;
-  if (dist <= 0.055) { grade = 'perfect'; flameGain = 10; scoreGain = 3; p.perfects++; }
-  else if (dist <= 0.14) { grade = 'good'; flameGain = 6; scoreGain = 1; }
-  else if (dist <= 0.26) { grade = 'weak'; flameGain = 3; scoreGain = 0; }
-  else { grade = 'miss'; flameGain = -2; scoreGain = 0; }
-  if (p.flame <= 0 && grade !== 'perfect') flameGain = Math.min(flameGain, 1);
-  if (p.flame <= 0 && grade === 'perfect') p.revived++;
-  p.flame = Math.max(0, Math.min(100, p.flame + flameGain));
-  p.score += scoreGain * info.scoreMul;
-  send(p.ws, { t: 'stokeResult', grade, flame: Math.round(p.flame), score: p.score });
+// ---------- Giao dich ----------
+function lookupTrader(p, code) {
+  const targetId = byCode.get(String(code || '').trim());
+  const target = targetId && players.get(targetId);
+  if (!target || target.id === p.id) {
+    send(p.ws, { t: 'trader', ok: false, reason: 'Không tìm thấy mã này — kiểm tra lại số trên điện thoại của bạn kia nhé' });
+    return;
+  }
+  send(p.ws, {
+    t: 'trader', ok: true, code: target.code, name: target.name, dept: target.dept,
+    hand: target.hand.map(cardView),
+    isGolden: goldenId === target.id && Date.now() < goldenUntil,
+  });
 }
-function catchEmber(p, emberId) {
-  const now = Date.now();
-  if (phase !== 'playing' || !p.emberUntil || emberId !== p.emberId) return;
-  if (now > p.emberUntil) { p.emberUntil = 0; return; }
-  p.emberUntil = 0;
-  p.embers++;
-  p.flame = Math.min(100, p.flame + 16);
-  p.score += 5 * gamePhaseInfo(now).scoreMul;
-  send(p.ws, { t: 'emberCaught', flame: Math.round(p.flame), score: p.score });
+function makeOffer(p, code, giveCardId, wantCardId) {
+  if (phase !== 'playing') { send(p.ws, { t: 'offerResult', ok: false, reason: 'Phiên chợ chưa mở' }); return; }
+  const targetId = byCode.get(String(code || '').trim());
+  const target = targetId && players.get(targetId);
+  if (!target || target.id === p.id) { send(p.ws, { t: 'offerResult', ok: false, reason: 'Không tìm thấy người này' }); return; }
+  const give = p.hand.find(c => c.cardId === giveCardId);
+  const want = target.hand.find(c => c.cardId === wantCardId);
+  if (!give || !want) { send(p.ws, { t: 'offerResult', ok: false, reason: 'Thẻ đã đổi chủ, hãy xem lại gian hàng' }); return; }
+  const offer = {
+    id: ++offerSeq, fromId: p.id, toId: target.id,
+    giveCardId, wantCardId, expiresAt: Date.now() + OFFER_TTL_MS,
+  };
+  offers.set(offer.id, offer);
+  send(p.ws, { t: 'offerResult', ok: true, offerId: offer.id, targetName: target.name });
+  const payload = {
+    t: 'offerReceived', offerId: offer.id, fromName: p.name, fromDept: p.dept,
+    give: cardView(give), want: cardView(want), expiresInMs: OFFER_TTL_MS,
+  };
+  send(target.ws, payload);
+  if (target.isBot) {
+    // Bot mac ca: doi neu mon nhan duoc thuoc combo cua bot, hoac gia tri khong lo qua.
+    setTimeout(() => {
+      const gain = ITEM_BY_ID[give.itemId].value - ITEM_BY_ID[want.itemId].value;
+      const needsIt = target.combo.items.includes(give.itemId);
+      respondOffer(target, offer.id, needsIt || gain >= -12);
+    }, 700 + Math.random() * 1300);
+  }
 }
-function rescue(p) {
-  const now = Date.now();
+function respondOffer(p, offerId, accept) {
+  const offer = offers.get(offerId);
+  if (!offer || offer.toId !== p.id) return;
+  offers.delete(offerId);
+  const from = players.get(offer.fromId);
+  if (!from) return;
+  if (!accept || Date.now() > offer.expiresAt || phase !== 'playing') {
+    send(from.ws, { t: 'tradeResult', ok: false, reason: `${p.name} đã từ chối hoặc lời mời hết hạn` });
+    send(p.ws, { t: 'tradeResult', ok: false, reason: 'Đã từ chối giao dịch' });
+    return;
+  }
+  const giveIdx = from.hand.findIndex(c => c.cardId === offer.giveCardId);
+  const wantIdx = p.hand.findIndex(c => c.cardId === offer.wantCardId);
+  if (giveIdx < 0 || wantIdx < 0) {
+    send(from.ws, { t: 'tradeResult', ok: false, reason: 'Thẻ đã đổi chủ trước khi chốt' });
+    send(p.ws, { t: 'tradeResult', ok: false, reason: 'Thẻ đã đổi chủ trước khi chốt' });
+    return;
+  }
+  const giveCard = from.hand[giveIdx];
+  const wantCard = p.hand[wantIdx];
+  from.hand[giveIdx] = wantCard;
+  p.hand[wantIdx] = giveCard;
+  from.trades++; p.trades++;
+  // Giao dich that lam gia nganh hang nhich nhe.
+  for (const card of [giveCard, wantCard]) {
+    const cat = ITEM_BY_ID[card.itemId].cat;
+    market[cat] = Math.max(0.6, Math.min(2.6, market[cat] * 1.0002));
+  }
+  // Khach vang: giao dich voi nguoi dang la khach vang thi ca hai duoc thuong.
+  let bonus = 0;
+  if ((goldenId === from.id || goldenId === p.id) && Date.now() < goldenUntil) {
+    bonus = 25;
+    from.score += bonus; p.score += bonus;
+  }
+  const trade = {
+    a: from.name, b: p.name,
+    give: ITEM_BY_ID[giveCard.itemId].icon + ' ' + ITEM_BY_ID[giveCard.itemId].name,
+    want: ITEM_BY_ID[wantCard.itemId].icon + ' ' + ITEM_BY_ID[wantCard.itemId].name,
+    at: Date.now(),
+  };
+  recentTrades.unshift(trade);
+  recentTrades = recentTrades.slice(0, 12);
+  send(from.ws, { t: 'tradeResult', ok: true, withName: p.name, bonus, ...personalState(from) });
+  send(p.ws, { t: 'tradeResult', ok: true, withName: from.name, bonus, ...personalState(p) });
+}
+function cashCombo(p) {
   if (phase !== 'playing') return;
-  if (p.flame < 55 || now - p.lastRescueAt < RESCUE_COOLDOWN_MS) {
-    send(p.ws, { t: 'rescueResult', ok: false, reason: p.flame < 55 ? 'Lửa chưa đủ mạnh để truyền (cần ≥55)' : 'Đang hồi chiêu truyền lửa' });
+  const owned = new Map(p.hand.map(c => [c.itemId, c]));
+  if (!p.combo.items.every(id => owned.has(id))) {
+    send(p.ws, { t: 'comboResult', ok: false, reason: 'Chưa đủ combo đâu, đi chợ tiếp nhé' });
     return;
   }
-  const candidates = [...players.values()].filter(o => o.id !== p.id && o.flame < 45 && (o.ws || o.isBot));
-  const sameDept = candidates.filter(o => o.dept === p.dept);
-  const pool = (sameDept.length ? sameDept : candidates).sort((a, b) => a.flame - b.flame);
-  if (!pool.length) {
-    send(p.ws, { t: 'rescueResult', ok: false, reason: 'Chưa có ai cần cứu lúc này' });
-    return;
-  }
-  const target = pool[0];
-  p.lastRescueAt = now;
-  p.flame -= 14;
-  p.rescues++;
-  p.score += 8 * gamePhaseInfo(now).scoreMul;
-  target.flame = Math.min(100, target.flame + 26);
-  send(p.ws, { t: 'rescueResult', ok: true, targetName: target.name, targetDept: target.dept, flame: Math.round(p.flame), score: p.score });
-  send(target.ws, { t: 'rescued', fromName: p.name, flame: Math.round(target.flame) });
+  const reward = comboReward(p.combo);
+  const comboName = p.combo.name;
+  const usedIds = new Set(p.combo.items.map(id => owned.get(id).cardId));
+  p.hand = p.hand.filter(c => !usedIds.has(c.cardId));
+  while (p.hand.length < HAND_SIZE) p.hand.push(drawCard());
+  p.score += reward;
+  p.combosDone++;
+  p.combo = pickCombo(p.hand);
+  recentCombos.unshift({ name: p.name, dept: p.dept, combo: comboName, reward, at: Date.now() });
+  recentCombos = recentCombos.slice(0, 8);
+  send(p.ws, { t: 'comboResult', ok: true, combo: comboName, reward, ...personalState(p) });
+  // Khong broadcast toan san o day: summary 1Hz se cap nhat san khau trong 1 giay.
 }
 function finishGame() {
   phase = 'finished';
-  const payload = { t: 'finished', top: leaderboard(10), depts: deptLeaderboard(6), avgFlame: summary().avgFlame };
+  const payload = { t: 'finished', top: leaderboard(10), depts: deptLeaderboard(6) };
   for (const p of players.values()) send(p.ws, payload);
   for (const ws of spectators) send(ws, payload);
 }
 function resetGame() {
   for (const p of players.values()) {
-    p.flame = 62 + Math.random() * 18;
-    p.score = 0; p.perfects = 0; p.embers = 0; p.rescues = 0; p.revived = 0;
-    p.shielding = false; p.emberUntil = 0; p.lastStokeAt = 0; p.lastRescueAt = 0;
+    p.hand = Array.from({ length: HAND_SIZE }, drawCard);
+    p.combo = pickCombo(p.hand);
+    p.score = 0; p.trades = 0; p.combosDone = 0;
+    send(p.ws, { t: 'state', ...personalState(p) });
   }
-  wind = { active: false, dir: 1, until: 0, nextAt: Date.now() + 18000 };
+  offers.clear();
+  recentTrades = []; recentCombos = [];
+  for (const cat of Object.keys(market)) market[cat] = 1;
+  hotCat = null; goldenId = null; lastEvent = '';
+  nextEventAt = Date.now() + 60000;
+  nextGoldenAt = Date.now() + 90000;
   phase = 'playing';
   startedAt = Date.now();
   broadcastSummary();
 }
 
-let lastTick = Date.now();
+// ---------- Su kien thi truong + bot ----------
 setInterval(() => {
   const now = Date.now();
-  const dt = Math.min(0.25, (now - lastTick) / 1000);
-  lastTick = now;
   if (phase !== 'playing') return;
-  const info = gamePhaseInfo(now);
-  if (info.remain <= 0) { finishGame(); return; }
+  if ((now - startedAt) / 1000 >= GAME_SEC) { finishGame(); return; }
 
-  if (!wind.active && now >= wind.nextAt && info.name !== 'kindling') {
-    wind = { active: true, dir: Math.random() < 0.5 ? -1 : 1, until: now + 5000 + Math.random() * 3000, nextAt: 0 };
-    for (const p of players.values()) send(p.ws, { t: 'wind', dir: wind.dir, durationMs: wind.until - now });
-    for (const ws of spectators) send(ws, { t: 'wind', dir: wind.dir, durationMs: wind.until - now });
-  } else if (wind.active && now >= wind.until) {
-    wind = { active: false, dir: wind.dir, until: 0, nextAt: now + 16000 + Math.random() * 12000 };
+  if (now >= nextEventAt) {
+    nextEventAt = now + 70000 + Math.random() * 40000;
+    const cats = Object.keys(CATEGORIES);
+    hotCat = cats[Math.floor(Math.random() * cats.length)];
+    hotUntil = now + 60000;
+    market[hotCat] = Math.min(2.6, market[hotCat] * (1.35 + Math.random() * 0.4));
+    // Cac nganh khac ha nhiet dan ve 1.
+    for (const cat of cats) if (cat !== hotCat) market[cat] += (1 - market[cat]) * 0.35;
+    broadcastEvent(`🔥 ${CATEGORIES[hotCat].icon} Ngành ${hotCat} đang NÓNG — combo chứa hàng ${hotCat} thưởng ×1,5 trong 60 giây!`);
   }
+  if (now >= nextGoldenAt) {
+    nextGoldenAt = now + 110000 + Math.random() * 50000;
+    const online = [...players.values()].filter(p => p.ws || p.isBot);
+    if (online.length) {
+      const golden = online[Math.floor(Math.random() * online.length)];
+      goldenId = golden.id;
+      goldenUntil = now + 60000;
+      send(golden.ws, { t: 'golden', text: '🌟 Bạn đang là KHÁCH VÀNG trong 60 giây — ai giao dịch với bạn, cả hai đều được +25 điểm!' });
+      broadcastEvent(`🌟 Một KHÁCH VÀNG bí ẩn đang ở phòng ${golden.dept} — giao dịch với họ, cả hai cùng được +25 điểm!`);
+    }
+  }
+  // Gia ha nhiet dan ve muc co ban de thi truong khong leo thang vo han.
+  for (const cat of Object.keys(market)) market[cat] += (1 - market[cat]) * 0.001;
+  // Don loi moi het han
+  for (const [id, offer] of offers) if (now > offer.expiresAt) offers.delete(id);
 
+  // Bot di cho: tim nguoi co mon minh can, gui loi moi trao doi.
   for (const p of players.values()) {
-    if (!p.ws && !p.isBot) continue;
-    let decay = info.decay;
-    if (wind.active) decay += p.shielding ? 0.7 : 5.2;
-    if (p.shielding && !wind.active) decay += 0.4;
-    p.flame = Math.max(0, p.flame - decay * dt);
-    if (p.flame > 50 && now - p.lastSurvivalAt >= 10000) {
-      p.lastSurvivalAt = now;
-      p.score += 1 * info.scoreMul;
-    }
-    if (p.isBot) {
-      p.shielding = wind.active && Math.random() < 0.92;
-      const pos = ((now - startedAt) % STOKE_PERIOD_MS) / STOKE_PERIOD_MS;
-      if (!p.shielding && Math.abs(pos - 0.5) < 0.05 && Math.random() < 0.42) stoke(p);
-      if (p.emberUntil && now < p.emberUntil - 900 && Math.random() < 0.7) catchEmber(p, p.emberId);
-      if (p.flame > 78 && Math.random() < 0.01) rescue(p);
-    }
+    if (!p.isBot || Math.random() > 0.06) continue;
+    const need = p.combo.items.filter(id => !p.hand.some(c => c.itemId === id));
+    if (!need.length) { cashCombo(p); continue; }
+    const targets = [...players.values()].filter(o => o.id !== p.id && (o.ws || o.isBot) &&
+      o.hand.some(c => need.includes(c.itemId)));
+    if (!targets.length) continue;
+    const target = targets[Math.floor(Math.random() * targets.length)];
+    const want = target.hand.find(c => need.includes(c.itemId));
+    const givePool = p.hand.filter(c => !p.combo.items.includes(c.itemId));
+    const give = (givePool.length ? givePool : p.hand)[Math.floor(Math.random() * (givePool.length || p.hand.length))];
+    if (give && want) makeOffer(p, target.code, give.cardId, want.cardId);
   }
-
-  const emberRate = info.name === 'ember' || info.name === 'phoenix' ? 0.09 : 0.035; // tia lua/giay/nguoi
-  for (const p of players.values()) {
-    if ((!p.ws && !p.isBot) || p.emberUntil) continue;
-    if (Math.random() < emberRate * dt) {
-      p.emberId = Math.floor(Math.random() * 1e9);
-      p.emberUntil = now + EMBER_WINDOW_MS;
-      send(p.ws, {
-        t: 'ember', id: p.emberId, windowMs: EMBER_WINDOW_MS,
-        x: 0.12 + Math.random() * 0.76, y: 0.14 + Math.random() * 0.55,
-      });
-    }
-  }
-}, 100);
-
-setInterval(() => {
-  if (phase === 'lobby') return;
-  for (const p of players.values()) if (p.ws) send(p.ws, personalState(p));
-}, 500);
-
-setInterval(() => {
-  if (!spectators.size) return;
-  const all = [...players.values()].sort((a, b) => a.formIdx - b.formIdx);
-  const buf = Buffer.allocUnsafe(3 + all.length * 3);
-  buf[0] = 1;
-  buf.writeUInt16LE(Math.min(65535, all.length), 1);
-  let o = 3;
-  for (const p of all) {
-    buf.writeUInt16LE(p.formIdx % 65536, o); o += 2;
-    buf[o++] = Math.round(Math.max(0, Math.min(100, p.flame)) * 2.55);
-  }
-  for (const ws of spectators) if (ws.readyState === 1) ws.send(buf);
-}, 500);
-
-function broadcastSummary() {
-  const s = summary();
-  for (const p of players.values()) send(p.ws, s);
-  for (const ws of spectators) send(ws, s);
-}
+}, 1000);
 setInterval(broadcastSummary, 1000);
 
+// ---------- HTTP + WebSocket ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, phase, players: players.size, avgFlame: summary().avgFlame }));
+    return res.end(JSON.stringify({ ok: true, phase, players: players.size, trades: recentTrades.length }));
   }
   if (url.pathname === '/api/summary') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -348,10 +434,10 @@ const server = http.createServer((req, res) => {
     else if (action === 'reset') resetGame();
     else if (action === 'finish') finishGame();
     else if (action === 'export') {
-      const rows = [['name', 'dept', 'score', 'flame', 'perfects', 'embers', 'rescues', 'revived'],
+      const rows = [['name', 'dept', 'score', 'combosDone', 'trades'],
         ...[...players.values()].sort((a, b) => b.score - a.score)
-          .map(p => [p.name, p.dept, p.score, Math.round(p.flame), p.perfects, p.embers, p.rescues, p.revived])];
-      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="thousand-flames-results.csv"' });
+          .map(p => [p.name, p.dept, p.score, p.combosDone, p.trades])];
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="cho-phien-results.csv"' });
       return res.end('\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'));
     } else { res.writeHead(404); return res.end('{}'); }
     broadcastSummary();
@@ -383,7 +469,7 @@ wss.on('connection', (ws) => {
     if (msg.t === 'spectate') {
       spectating = true;
       spectators.add(ws);
-      send(ws, { ...summary(), formation: FORMATION });
+      send(ws, summary());
       return;
     }
     if (msg.t === 'join') {
@@ -398,9 +484,7 @@ wss.on('connection', (ws) => {
       }
       send(ws, {
         t: 'joined', id: player.id, token: player.token, name: player.name, dept: player.dept,
-        flame: Math.round(player.flame), score: player.score, phase,
-        serverNow: now, startedAt, stokePeriodMs: STOKE_PERIOD_MS, gameSec: GAME_SEC,
-        formPos: FORMATION[player.formIdx],
+        phase, gameSec: GAME_SEC, ...personalState(player),
       });
       send(ws, summary());
       return;
@@ -410,19 +494,16 @@ wss.on('connection', (ws) => {
     if (player.msgWindow.length >= 30) return;
     player.msgWindow.push(now);
 
-    if (msg.t === 'stoke') stoke(player);
-    else if (msg.t === 'shield') player.shielding = !!msg.on;
-    else if (msg.t === 'catchEmber') catchEmber(player, Number(msg.id));
-    else if (msg.t === 'rescue') rescue(player);
-    else if (msg.t === 'ping') send(ws, { t: 'pong', ts: msg.ts, serverNow: now });
+    if (msg.t === 'lookup') lookupTrader(player, msg.code);
+    else if (msg.t === 'offer') makeOffer(player, msg.code, Number(msg.giveCardId), Number(msg.wantCardId));
+    else if (msg.t === 'respondOffer') respondOffer(player, Number(msg.offerId), !!msg.accept);
+    else if (msg.t === 'cashCombo') cashCombo(player);
+    else if (msg.t === 'ping') send(ws, { t: 'pong', ts: msg.ts });
   });
 
   ws.on('close', () => {
     if (spectating) spectators.delete(ws);
-    if (player && player.ws === ws) {
-      player.ws = null;
-      player.shielding = false;
-    }
+    if (player && player.ws === ws) player.ws = null;
   });
 });
 
@@ -435,5 +516,5 @@ setInterval(() => {
 }, 30000);
 
 server.listen(PORT, () => {
-  console.log(`Thousand Flames: http://localhost:${PORT} (stage: /stage.html, bots=${DEMO_BOTS}, formation=${FORMATION.length} points)`);
+  console.log(`Cho Phien Khong Tien: http://localhost:${PORT} (stage: /stage.html, bots=${DEMO_BOTS})`);
 });

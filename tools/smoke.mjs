@@ -1,34 +1,51 @@
-// Smoke test: vao game -> quat lua dung vung vang -> diem tang -> truyen lua.
+// Smoke test: 2 nguoi vao cho -> xem gian hang nhau -> gui loi moi doi -> chap nhan -> the doi chu.
 // Chay server truoc, roi: npm run smoke
 import WebSocket from 'ws';
 const BASE = process.env.BASE || 'ws://localhost:3000';
-const ws = new WebSocket(BASE);
-let offset = 0, startedAt = 0, period = 1600, scored = false;
-const deadline = setTimeout(() => { console.error('SMOKE FAIL: qua 25s'); process.exit(1); }, 25000);
-ws.on('open', () => ws.send(JSON.stringify({ t: 'join', name: 'SmokeTest', dept: 'CNTT' })));
-ws.on('message', raw => {
-  const m = JSON.parse(raw);
-  if (m.t === 'joined') {
-    offset = m.serverNow - Date.now(); startedAt = m.startedAt; period = m.stokePeriodMs;
-    console.log('joined id=', m.id, 'flame=', m.flame);
-    // Hen quat dung giua chu ky (vung vang)
-    const tick = setInterval(() => {
-      const serverNow = Date.now() + offset;
-      const pos = (((serverNow - startedAt) % period) + period) % period / period;
-      if (Math.abs(pos - 0.5) < 0.02) {
-        clearInterval(tick);
-        ws.send(JSON.stringify({ t: 'stoke' }));
-      }
-    }, 8);
+const deadline = setTimeout(() => { console.error('SMOKE FAIL: qua 20s'); process.exit(1); }, 20000);
+function client(name) {
+  return new Promise(resolve => {
+    const ws = new WebSocket(BASE);
+    const state = { ws, name, joined: null, handlers: [] };
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'join', name, dept: 'CNTT' })));
+    ws.on('message', raw => {
+      const m = JSON.parse(raw);
+      if (m.t === 'joined') { state.joined = m; resolve(state); }
+      for (const h of state.handlers) h(m);
+    });
+    ws.on('error', e => { console.error('SMOKE FAIL:', e.message); process.exit(1); });
+  });
+}
+const a = await client('SmokeA');
+const b = await client('SmokeB');
+console.log('A code', a.joined.code, 'hand', a.joined.hand.map(c => c.name).join(', '));
+console.log('B code', b.joined.code, 'hand', b.joined.hand.map(c => c.name).join(', '));
+const give = a.joined.hand[0];
+let want = null;
+b.handlers.push(m => {
+  if (m.t === 'offerReceived') {
+    console.log('B nhan loi moi:', m.give.name, '<->', m.want.name);
+    b.ws.send(JSON.stringify({ t: 'respondOffer', offerId: m.offerId, accept: true }));
   }
-  if (m.t === 'stokeResult') {
-    console.log('stoke:', m.grade, 'flame=', m.flame, 'score=', m.score);
-    if (m.score > 0) {
-      scored = true;
-      ws.send(JSON.stringify({ t: 'rescue' })); // co the khong ai can cuu, chi kiem tra khong crash
-      setTimeout(() => { clearTimeout(deadline); console.log('SMOKE PASS'); process.exit(0); }, 600);
-    }
+  if (m.t === 'tradeResult' && m.ok) {
+    const gotIt = m.hand.some(c => c.cardId === give.cardId);
+    console.log('B sau giao dich co the cua A:', gotIt);
+    if (!gotIt) { console.error('SMOKE FAIL: the khong doi chu'); process.exit(1); }
   }
-  if (m.t === 'rescueResult') console.log('rescue:', m.ok, m.reason || m.targetName);
 });
-ws.on('error', e => { console.error('SMOKE FAIL:', e.message); process.exit(1); });
+a.handlers.push(m => {
+  if (m.t === 'trader' && m.ok) {
+    want = m.hand[0];
+    console.log('A xem gian hang B, muon doi lay:', want.name);
+    a.ws.send(JSON.stringify({ t: 'offer', code: b.joined.code, giveCardId: give.cardId, wantCardId: want.cardId }));
+  }
+  if (m.t === 'tradeResult' && m.ok) {
+    const gotIt = m.hand.some(c => c.cardId === want.cardId);
+    console.log('A sau giao dich co the cua B:', gotIt);
+    if (!gotIt) { console.error('SMOKE FAIL: the khong doi chu'); process.exit(1); }
+    clearTimeout(deadline);
+    console.log('SMOKE PASS');
+    process.exit(0);
+  }
+});
+a.ws.send(JSON.stringify({ t: 'lookup', code: b.joined.code }));
