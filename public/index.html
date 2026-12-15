@@ -438,13 +438,18 @@ function render(m){
     el.onclick = () => { if (state.phase!=='planning') return; state.you.mission = el.dataset.mission; sendOrder(); render(state); };
   });
   $('missions').classList.toggle('locked', m.phase!=='planning');
-  // chien bao 1 dong cho nuoc minh
-  const mine = (m.report||[]).find(r=>r.includes(`Bàn ${n.table} `) || r.includes(`Bàn ${n.table}`));
-  if (m.phase==='report' && mine){
-    $('reportLine').textContent = mine.length>72 ? mine.slice(0,72)+'…' : mine;
+  // chien bao chi icon + so, khong cau chu
+  if (m.phase==='report' && m.report && m.report.length){
+    const mine = m.report.find(r=>r.includes(`Bàn ${n.table}`));
+    const icon = !mine ? '🕊' : mine.includes('xóa sổ') ? '💥' : mine.includes('chiếm') ? '⚔️🏆'
+      : mine.includes('đẩy lui') ? '🛡' : mine.includes('liên minh') ? '🤝' : mine.includes('thiếu lương') ? '🍞⚠️' : '⚔️';
+    const nums = mine ? (mine.match(/công (\d+) [>≤] thủ (\d+)/) || []) : [];
+    $('reportLine').textContent = nums.length ? `${icon}  ${nums[1]} ⚔ ${nums[2]}` : icon;
+    $('reportLine').style.fontSize = '24px';
     $('reportLine').style.display = 'block';
   } else if (!n.alive){
-    $('reportLine').textContent = '💀 Quốc gia đã bị xóa sổ';
+    $('reportLine').textContent = '💀';
+    $('reportLine').style.fontSize = '30px';
     $('reportLine').style.display = 'block';
   } else $('reportLine').style.display = 'none';
 }

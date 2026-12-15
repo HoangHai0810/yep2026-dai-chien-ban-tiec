@@ -6,13 +6,13 @@
 <title>Đại Chiến Bàn Tiệc — Bản đồ chiến tranh</title>
 <style>
   *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 35% -10%,#241a33,#0C0A12 58%,#07060B);color:#F6EFDD;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  #wrap{display:grid;grid-template-columns:1fr 340px;gap:18px;height:100dvh;padding:18px}
-  main{display:flex;flex-direction:column;min-width:0;min-height:0}
-  aside{min-height:0;overflow:hidden}
+  #wrap{position:relative;height:100dvh;padding:10px}
+  main{display:flex;flex-direction:column;min-width:0;height:100%}
+  aside{position:absolute;right:18px;top:74px;width:218px;z-index:5}
   h1{margin:0;font-size:35px} h1 span{background:linear-gradient(90deg,#FF5A4F,#FFC83D);-webkit-background-clip:text;background-clip:text;color:transparent}
   #sub{opacity:.88;font-size:16px;margin:3px 0 9px}
   #banner{text-align:center;font-size:25px;font-weight:900;background:linear-gradient(90deg,rgba(200,32,47,.32),rgba(217,154,30,.26));border:2px solid rgba(255,200,61,.55);border-radius:17px;padding:10px 14px;min-height:58px;display:flex;align-items:center;justify-content:center}
-  #mapBox{flex:1;min-height:0;position:relative;margin-top:11px;background:rgba(7,6,11,.72);border:1px solid rgba(255,200,61,.32);border-radius:20px;overflow:hidden}
+  #mapBox{flex:1;min-height:0;position:relative;margin-top:0;background:rgba(7,6,11,.72);border:1px solid rgba(255,200,61,.32);border-radius:20px;overflow:hidden}
   canvas{position:absolute;inset:0;width:100%;height:100%}
   .panel{background:rgba(21,18,31,.85);border:1px solid rgba(255,200,61,.3);border-radius:18px;padding:11px 16px;margin-bottom:10px}
   .panel h2{margin:0 0 7px;font-size:15.5px;letter-spacing:.05em}
@@ -22,28 +22,33 @@
   #report{font-size:13.5px;line-height:1.55;max-height:238px;overflow:hidden}
   #joinUrl{font-size:15px;opacity:.88;word-break:break-all;line-height:1.5}
   @media(max-width:1000px){#wrap{grid-template-columns:1fr;overflow:auto}}
+  #topBar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:6}
+  .chip{background:rgba(7,6,11,.78);border:2px solid rgba(255,200,61,.65);border-radius:999px;padding:7px 18px;font-size:21px;font-weight:800}
+  .chip.big{font-size:27px;padding:7px 26px}
+  #banner{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;font-size:30px;font-weight:900;background:rgba(7,6,11,.72);border:2px solid rgba(255,200,61,.6);border-radius:999px;padding:8px 28px;display:none;white-space:nowrap}
+  .panel{background:rgba(7,6,11,.72)!important}
+  .row{font-size:17px!important}
 </style>
 </head>
 <body>
 <div id="wrap">
   <main>
-    <h1>ĐẠI CHIẾN <span>BÀN TIỆC</span> ⚔️</h1>
-    <div id="sub">Mỗi bàn là một quốc gia. Không xúc xắc — thắng thua do chiến thuật.</div>
-    <div id="banner">Chuẩn bị khai chiến…</div>
-    <div id="mapBox"><canvas id="cv"></canvas></div>
+    <div id="mapBox"><canvas id="cv"></canvas>
+      <div id="topBar">
+        <div class="chip">👑 <b id="alive">0</b></div>
+        <div class="chip big">⏱ <b id="clock">--</b></div>
+        <div class="chip">⚔ <b id="roundLine">1/10</b></div>
+      </div>
+      <div id="banner"></div>
+    </div>
   </main>
   <aside>
-    <div class="panel"><h2>⏱ <span id="clock">--</span> · <span id="roundLine">Chuẩn bị</span> · <span id="alive">0</span> quốc gia còn sống</h2></div>
-    <div class="panel"><h2>🏆 QUỐC GIA MẠNH NHẤT</h2><div id="ranking"></div></div>
-    <div class="panel"><h2>📜 CHIẾN BÁO</h2><div id="report">Chưa có giao tranh.</div></div>
-    <div class="panel"><h2>🎖 TƯỚNG GIỎI NHẤT</h2><div id="topPlayers"></div></div>
-    <div class="panel"><h2>📱 VÀO HỘI ĐỒNG QUÂN SỰ</h2><div id="joinUrl"></div><div style="opacity:.75;margin-top:6px">Quét QR, nhập tên + số bàn của mình. Cả bàn cùng một quốc gia.</div></div>
+    <div class="panel"><div id="ranking"></div></div>
   </aside>
 </div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-$('joinUrl').textContent = location.origin + '/';
 let mapData = null, battles = [], phaseEndsAt = 0, phase = 'lobby', round = 1, maxRounds = 10;
 const TERRAIN_COLOR = { plain: '#33512b', forest: '#1d4028', river: '#1d4258', mountain: '#453d36' };
 const TERRAIN_ICON = { plain: '🌾', forest: '🌲', river: '🌊', mountain: '⛰' };
@@ -137,7 +142,9 @@ function draw(now) {
         ctx.fillStyle=col; ctx.beginPath();
         ctx.moveTo(x+cw*.5,y+ch*.3); ctx.lineTo(x+cw*.8,y+ch*.4); ctx.lineTo(x+cw*.5,y+ch*.52);
         ctx.closePath(); ctx.fill();
-        drawSoldier(ctx,x+cw*.3,y+ch*.7,cellPx*.16,col,now/160+cell.x*2+cell.y);
+        drawSoldier(ctx,x+cw*.28,y+ch*.72,cellPx*.15,col,now/160+cell.x*2+cell.y);
+        drawSoldier(ctx,x+cw*.52,y+ch*.8,cellPx*.15,col,now/160+cell.x+cell.y*3);
+        drawSoldier(ctx,x+cw*.74,y+ch*.7,cellPx*.15,col,now/160+cell.x*3+cell.y);
       }
     }
     for (const {cell,x,y} of castles){
@@ -151,8 +158,9 @@ function draw(now) {
       ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
       ctx.font=`700 ${cellPx*.27}px Oswald, system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillStyle='#fff'; ctx.fillText(String(cell.capitalOf),x+cw*.84,y+ch*.21);
-      if (nation) for(let i=0;i<4;i++){
-        drawSoldier(ctx, x+cw*(.14+i*.24), y+ch*.92, cellPx*.13, nation.color, now/150+i*1.7+cell.id);
+      if (nation) for(let i=0;i<14;i++){
+        const row = Math.floor(i/7), col = i%7;
+        drawSoldier(ctx, x+cw*(.02+col*.16), y+ch*(.86+row*.13), cellPx*.105, nation.color, now/150+i*1.7+cell.id);
       }
     }
     for (const b of battles) {
@@ -204,21 +212,21 @@ function connect() {
       phase = m.phase; round = m.round; maxRounds = m.maxRounds;
       phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
       $('alive').textContent = m.aliveNations;
-      $('roundLine').textContent = `Vòng ${round}/${maxRounds}`;
-      $('banner').textContent = phase === 'planning'
-        ? `🗺 Vòng ${round}: các quốc gia đang bày binh bố trận…`
-        : phase === 'report' ? `⚔️ Vòng ${round}: giao tranh vừa kết thúc!`
-        : phase === 'lobby' ? '🎪 Các quốc gia đang nhập bàn, chờ MC khai chiến…'
-        : '🏆 Chiến tranh kết thúc!';
+      $('roundLine').textContent = `${round}/${maxRounds}`;
+      const bEl = $('banner');
+      if (phase === 'report' && m.battles && m.battles.length){
+        const wins = m.battles.filter(b=>b.success).length;
+        bEl.textContent = `💥 ${wins}   🛡 ${m.battles.length-wins}`;
+        bEl.style.display = 'block';
+      } else if (phase === 'lobby'){ bEl.textContent = '🎪'; bEl.style.display='block'; }
+      else bEl.style.display = 'none';
       $('ranking').innerHTML = (m.ranking || []).slice(0, 8).map((n, i) =>
-        `<div class="row"><span>${['🥇', '🥈', '🥉', '4.', '5.', '6.', '7.', '8.'][i]} <span class="dot" style="background:${n.color}"></span>${n.name} <small style="opacity:.65">· ${n.territory} đất · ${n.troops} quân</small></span><b>${n.score}</b></div>`).join('') || 'Chưa có quốc gia nào';
-      if (m.report && m.report.length) $('report').innerHTML = m.report.join('<br>');
-      $('topPlayers').innerHTML = (m.topPlayers || []).slice(0, 5).map((p, i) =>
-        `<div class="row"><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.name} <small style="opacity:.65">· Bàn ${p.table}</small></span><b>${p.score}</b></div>`).join('') || '—';
+        `<div class="row"><span>${['🥇','🥈','🥉','4','5','6','7','8'][i]} <span class="dot" style="background:${n.color}"></span><b>${n.table}</b> 🗺${n.territory} ⚔${n.troops}</span><b>${n.score}</b></div>`).join('');
     }
     if (m.t === 'finished') {
-      $('banner').innerHTML = m.winner
-        ? `🏆 <b>${m.winner.name}</b> thắng cuộc với ${m.winner.territory} lãnh thổ!` : '🏆 Chiến tranh kết thúc!';
+      const bEl = $('banner');
+      bEl.textContent = m.winner ? `🏆 ${m.winner.table} · 🗺 ${m.winner.territory}` : '🏆';
+      bEl.style.display = 'block';
     }
   };
   ws.onclose = () => setTimeout(connect, 1500);
