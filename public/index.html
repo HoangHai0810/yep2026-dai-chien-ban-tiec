@@ -9,10 +9,10 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#14100c;color:#f5ecd7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
   #topBar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;gap:6px;z-index:5;align-items:stretch;pointer-events:none}
-  .chip{background:rgba(16,12,8,.85);border:2px solid rgba(255,200,61,.55);border-radius:999px;padding:5px 13px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:6px}
+  .chip{background:rgba(16,12,8,.85);border:2px solid rgba(255,200,61,.55);border-radius:999px;padding:4px 9px;font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:6px}
   .chip svg{width:18px;height:18px}
   #flagChip{color:#fff}
-  #clock{margin-left:auto;font-size:19px}
+  #clock{margin-left:auto;font-size:16px}
   #pctCol{position:fixed;left:8px;top:38%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
   .pct{width:52px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(16,12,8,.85);color:#f5ecd7;font-size:15px;font-weight:900;cursor:pointer}
   .pct.sel{border-color:#ffc83d;background:rgba(120,80,10,.92);box-shadow:0 0 14px rgba(255,200,61,.6)}
@@ -25,6 +25,7 @@
   .role .dot{width:8px;height:8px;border-radius:50%;background:#bfb8a6}
   .role .dot.me{background:#ffc83d;box-shadow:0 0 7px #ffc83d}
   .role .crew b{font-size:16px;margin-left:3px}
+  .role .rlabel{font-size:12.5px;font-weight:900;letter-spacing:.02em;margin-right:2px;text-shadow:0 1px 3px #000}
   .role.sel{height:100%;border:3px solid #ffc83d;box-shadow:0 0 20px rgba(255,200,61,.65)}
   .role.dim{filter:saturate(.75) brightness(.85)}
   .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(1000px 620px at 50% -8%,#2b1d3d 0%,#0c0a12 55%,#07060b 100%);overflow:auto}
@@ -45,9 +46,9 @@
 <div id="topBar">
   <div class="chip" id="flagChip">B?</div>
   <div class="chip" id="rankChip">#–</div>
-  <div class="chip" id="towerChip">0</div>
-  <div class="chip" id="troopChip">0</div>
-  <div class="chip" id="foodChip">0</div>
+  <div class="chip"><svg viewBox="0 0 24 24"><path d="M7 22V8h3V5h4v3h3v14Z" fill="#c9b896"/><path d="M10 22v-6a2 2 0 0 1 4 0v6Z" fill="#3a2c1c"/></svg><span id="towerChip">0</span></div>
+  <div class="chip"><svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0Z" fill="#9db4cc"/><rect x="3" y="15" width="18" height="3" rx="1.5" fill="#5d748c"/><path d="M12 3v5" stroke="#e5363f" stroke-width="3" stroke-linecap="round"/></svg><span id="troopChip">0</span></div>
+  <div class="chip" id="foodChipBox"><svg viewBox="0 0 24 24"><path d="M12 22V9" stroke="#8dbb3f" stroke-width="2.6" stroke-linecap="round"/><g fill="#e8c84a"><ellipse cx="12" cy="6" rx="3" ry="5"/><ellipse cx="7" cy="9" rx="2.6" ry="4.4" transform="rotate(-24 7 9)"/><ellipse cx="17" cy="9" rx="2.6" ry="4.4" transform="rotate(24 17 9)"/></g></svg><span id="foodChip">0</span></div>
   <div class="chip" id="clock">--:--</div>
 </div>
 <div id="pctCol">
@@ -90,10 +91,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const ROLES = [
-  { id: 'food', art: 'mission-produce.jpg' },
-  { id: 'recruit', art: 'mission-recruit.jpg' },
-  { id: 'march', art: 'mission-attack.jpg' },
-  { id: 'defend', art: 'mission-defend.jpg' },
+  { id: 'food', art: 'mission-produce.jpg', label: 'Lương' },
+  { id: 'recruit', art: 'mission-recruit.jpg', label: 'Tuyển quân' },
+  { id: 'march', art: 'mission-attack.jpg', label: 'Hành quân' },
+  { id: 'defend', art: 'mission-defend.jpg', label: 'Phòng thủ' },
 ];
 let ws = null, map = null, state = null, myTable = 0, myRole = 'recruit', pct = 0.5;
 let view = { cx: 0.5, cy: 0.5, scale: 1.3 };
@@ -173,7 +174,7 @@ function renderRoles() {
       `<span class="dot ${myRole === r.id && i === 0 ? 'me' : ''}"></span>`).join('');
     return `<button class="role ${myRole === r.id ? 'sel' : 'dim'}" data-role="${r.id}" aria-label="${r.id}">
       <img src="assets/${r.art}" alt="" draggable="false">
-      <div class="crew">${dots}<b>${count}</b></div></button>`;
+      <div class="crew"><span class="rlabel">${r.label}</span>${dots}<b>${count}</b></div></button>`;
   }).join('');
   document.querySelectorAll('.role').forEach(el => {
     el.onclick = () => { myRole = el.dataset.role; sendMsg({ t: 'role', role: myRole }); renderRoles(); };
@@ -188,7 +189,7 @@ function renderHud() {
   $('towerChip').textContent = y.towers;
   $('troopChip').textContent = y.troops;
   $('foodChip').textContent = y.food;
-  $('foodChip').style.borderColor = y.food <= 0 ? '#e5363f' : 'rgba(255,200,61,.55)';
+  $('foodChipBox').style.borderColor = y.food <= 0 ? '#e5363f' : 'rgba(255,200,61,.55)';
 }
 function loop(now) {
   const W = cv.clientWidth, H = cv.clientHeight;

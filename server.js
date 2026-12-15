@@ -19,6 +19,7 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const DEMO_TABLES = Number(process.env.DEMO_TABLES || 0);
 const BOTS_PER_TABLE = Number(process.env.BOTS_PER_TABLE || 8);
 const MATCH_SEC = Number(process.env.MATCH_SEC || 480);
+const GAME_SPEED = Number(process.env.GAME_SPEED || 1); // chi dung mo phong can bang
 const MAP_W = 16, MAP_H = 11;
 const ROLES = ['food', 'recruit', 'march', 'defend'];
 
@@ -35,7 +36,7 @@ for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
     x: (x + 0.5 + (hash2(x, y, 11) - 0.5) * 0.42) / MAP_W,
     y: (y + 0.5 + (hash2(x, y, 23) - 0.5) * 0.42) / MAP_H,
     terrain: r < 0.55 ? 'plain' : r < 0.73 ? 'forest' : r < 0.85 ? 'river' : 'mountain',
-    owner: 0, capitalOf: 0, troops: 8 + Math.floor(hash2(x, y, 37) * 14),
+    owner: 0, capitalOf: 0, troops: 12 + Math.floor(hash2(x, y, 37) * 16),
   });
 }
 const edges = [];
@@ -74,7 +75,7 @@ const identity = table => ({
 });
 
 let phase = process.env.EVENT_LOBBY === '1' ? 'lobby' : 'playing';
-let matchEndsAt = Date.now() + MATCH_SEC * 1000;
+let matchEndsAt = Date.now() + MATCH_SEC * 1000 / GAME_SPEED;
 let winner = null;
 const players = new Map();
 const byToken = new Map();
@@ -93,7 +94,7 @@ function ensureNation(table) {
     food: 60, score: 0, bot: false, lastBotAt: 0,
   };
   nations.set(table, n);
-  spot.owner = table; spot.capitalOf = table; spot.troops = Math.max(spot.troops, 38);
+  spot.owner = table; spot.capitalOf = table; spot.troops = Math.max(spot.troops, 42);
   return n;
 }
 function roleCounts(table) {
@@ -113,11 +114,15 @@ function ranking() {
     return {
       table: n.table, color: n.color, symbol: n.symbol, alive: n.alive,
       towers: s.towers, troops: s.troops,
-      score: Math.floor(n.score + s.towers * 100 + s.troops),
+      score: Math.floor(n.score + s.towers * 150 + s.troops),
     };
   }).sort((a, b) => (b.alive - a.alive) || b.score - a.score);
 }
 
+function stormFactor() {
+  const leftMs = matchEndsAt - Date.now();
+  return leftMs < 120000 / GAME_SPEED ? 1.5 : 1;
+}
 function dispatch(table, fromId, toId, pct) {
   const nation = nations.get(table);
   if (!nation || !nation.alive || phase !== 'playing') return false;
@@ -132,8 +137,8 @@ function dispatch(table, fromId, toId, pct) {
   const speed = 0.045 * (1 + Math.min(roles.march, 8) * 0.04);
   armies.push({
     id: ++armySeq, owner: table, from: fromId, to: toId, troops: send,
-    startAt: Date.now(), durMs: Math.max(700, dist / speed * 1000),
-    atkBonus: 1 + Math.min(roles.march, 8) * 0.025,
+    startAt: Date.now(), durMs: Math.max(700 / GAME_SPEED, dist / speed * 1000 / GAME_SPEED),
+    atkBonus: (1 + Math.min(roles.march, 8) * 0.025) * stormFactor(),
   });
   return true;
 }
@@ -152,7 +157,7 @@ function resolveArrival(a) {
     const prevOwner = to.owner;
     to.owner = a.owner;
     to.troops = Math.max(3, Math.floor(a.troops - def / a.atkBonus));
-    if (attacker) attacker.score += wasCapital ? 500 : 60;
+    if (attacker) attacker.score += wasCapital ? 800 : 25;
     events.push({ node: to.id, kind: 'capture', table: a.owner, at: Date.now() });
     if (wasCapital && prevOwner && prevOwner !== a.owner) {
       const fallen = nations.get(prevOwner);
@@ -173,15 +178,15 @@ function resolveArrival(a) {
 function tick() {
   if (phase !== 'playing') return;
   const now = Date.now();
-  const dt = 0.2;
+  const dt = 0.2 * GAME_SPEED;
   for (const n of nations.values()) {
     if (!n.alive) continue;
     const roles = roleCounts(n.table);
     const stats = nationStats(n.table);
-    n.food += dt * (0.5 + roles.food * 0.35 + stats.towers * 0.06 - stats.troops / 100);
+    n.food += dt * (0.45 + roles.food * 0.32 + stats.towers * 0.05 - stats.troops / 85 * stormFactor());
     const cap = nodes[n.capital];
     if (cap.owner === n.table) {
-      cap.troops = Math.min(120 + roles.defend * 6, cap.troops + dt * (0.55 + roles.recruit * 0.32));
+      cap.troops = Math.min(110 + roles.defend * 6, cap.troops + dt * (0.42 + roles.recruit * 0.26));
     }
     if (n.food < 0) {
       n.food = 0;
@@ -189,14 +194,14 @@ function tick() {
     }
   }
   for (const nd of nodes) {
-    if (nd.owner && nd.capitalOf !== nd.owner) nd.troops = Math.min(90, nd.troops + dt * 0.12);
+    if (nd.owner && nd.capitalOf !== nd.owner && stormFactor() === 1) nd.troops = Math.min(80, nd.troops + dt * 0.09);
   }
   const arrived = armies.filter(a => now - a.startAt >= a.durMs);
   armies = armies.filter(a => now - a.startAt < a.durMs);
   for (const a of arrived) resolveArrival(a);
   events = events.filter(e => now - e.at < 2600);
   for (const n of nations.values()) {
-    if (!n.bot || !n.alive || now - n.lastBotAt < 2600 + (n.table % 7) * 420) continue;
+    if (!n.bot || !n.alive || now - n.lastBotAt < (2600 + (n.table % 7) * 420) / GAME_SPEED) continue;
     n.lastBotAt = now;
     let best = null;
     for (const nd of nodes) {
@@ -208,7 +213,8 @@ function tick() {
         if (!best || ratio > best.ratio) best = { from: nd.id, to: nbId, ratio };
       }
     }
-    if (best && best.ratio > 1.25) dispatch(n.table, best.from, best.to, best.ratio > 2.4 ? 0.5 : 0.75);
+    const need = stormFactor() > 1 ? 0.85 : 1.2;
+    if (best && best.ratio > need) dispatch(n.table, best.from, best.to, best.ratio > 2.4 ? 0.5 : 0.75);
   }
   const alive = [...nations.values()].filter(n => n.alive);
   if ((alive.length === 1 && nations.size > 1) || now >= matchEndsAt) finishMatch();
@@ -244,7 +250,7 @@ function statePayload(forTable) {
     armies: armies.map(a => [a.owner, a.from, a.to, a.troops, a.startAt, a.durMs]),
     events: events.map(e => [e.node, e.kind, e.table, e.at]),
     ranking: ranking().slice(0, 8),
-    aliveCount: [...nations.values()].filter(n => n.alive).length,
+    aliveCount: [...nations.values()].filter(n => n.alive).length, storm: stormFactor() > 1,
   };
   if (forTable) {
     const n = nations.get(forTable);
@@ -287,7 +293,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ ok: true, phase, nations: nations.size, players: players.size })); }
   if (url.pathname.startsWith('/admin/')) {
     if (!ADMIN_TOKEN || req.headers['x-admin-token'] !== ADMIN_TOKEN) { res.writeHead(403); return res.end('forbidden'); }
-    if (url.pathname === '/admin/start') { phase = 'playing'; matchEndsAt = Date.now() + MATCH_SEC * 1000; }
+    if (url.pathname === '/admin/start') { phase = 'playing'; matchEndsAt = Date.now() + MATCH_SEC * 1000 / GAME_SPEED; }
     if (url.pathname === '/admin/finish') finishMatch();
     if (url.pathname === '/admin/export') {
       const rows = [['table', 'towers', 'troops', 'score', 'alive']];

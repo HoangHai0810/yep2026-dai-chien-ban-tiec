@@ -94,8 +94,10 @@ function drawWorld(ctx, W, H, map, state, view, myTable, drag, now) {
     const [x, y] = nodePos(i);
     if (x < -cell * 1.4 || x > W + cell * 1.4 || y < -cell * 1.4 || y > H + cell * 1.4) continue;
     const col = colorOf(owner);
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.beginPath(); ctx.ellipse(x, y + cell * 0.3, cell * (capitalOf ? 0.55 : 0.3), cell * 0.16, 0, 0, Math.PI * 2); ctx.fill();
     if (capitalOf) {
-      const w = cell * 1.28;
+      const w = cell * 1.42;
       if (IMG.castle.complete && IMG.castle.naturalWidth) {
         const h = w * IMG.castle.naturalHeight / IMG.castle.naturalWidth;
         tinted(ctx, IMG.castle, x - w / 2, y - h * 0.72, w, h, col, 212);
@@ -105,9 +107,10 @@ function drawWorld(ctx, W, H, map, state, view, myTable, drag, now) {
         ctx.lineWidth = 4;
         ctx.beginPath(); ctx.ellipse(x, y + cell * 0.18, cell * 0.62, cell * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
       }
-      for (let sIdx = 0; sIdx < 10; sIdx++) {
-        const row = Math.floor(sIdx / 5), cIdx = sIdx % 5, sw = cell * 0.17;
-        tinted(ctx, IMG.soldier, x + (cIdx - 2) * cell * 0.16 - sw / 2,
+      const garrison = Math.max(6, Math.min(18, Math.round(troops / 5)));
+      for (let sIdx = 0; sIdx < garrison; sIdx++) {
+        const row = Math.floor(sIdx / 6), cIdx = sIdx % 6, sw = cell * 0.17;
+        tinted(ctx, IMG.soldier, x + (cIdx - 2.5) * cell * 0.155 - sw / 2,
           y + cell * (0.3 + row * 0.16) + Math.sin(now / 160 + sIdx * 1.5 + i) * 2 - sw * 1.32,
           sw, sw * 1.32, col, 212);
       }
@@ -120,9 +123,10 @@ function drawWorld(ctx, W, H, map, state, view, myTable, drag, now) {
         else { ctx.save(); ctx.filter = 'grayscale(.55) brightness(.92)'; ctx.drawImage(img, x - w / 2, y - h * 0.78, w, h); ctx.restore(); }
       }
       if (owner) {
-        for (let sIdx = 0; sIdx < 3; sIdx++) {
+        const guards = Math.max(3, Math.min(8, Math.round(troops / 7)));
+        for (let sIdx = 0; sIdx < guards; sIdx++) {
           const sw = cell * 0.15;
-          tinted(ctx, IMG.soldier, x + (sIdx - 1) * cell * 0.17 - sw / 2,
+          tinted(ctx, IMG.soldier, x + (sIdx - (guards - 1) / 2) * cell * 0.15 - sw / 2,
             y + cell * 0.22 + Math.sin(now / 170 + sIdx * 1.7 + i) * 2 - sw * 1.32,
             sw, sw * 1.32, col, 212);
         }
@@ -154,7 +158,7 @@ function drawWorld(ctx, W, H, map, state, view, myTable, drag, now) {
     const t = Math.min(1, Math.max(0, (now - startAt) / durMs));
     const [x1, y1] = nodePos(from), [x2, y2] = nodePos(to);
     const cxp = x1 + (x2 - x1) * t, cyp = y1 + (y2 - y1) * t;
-    const count = Math.max(3, Math.min(10, Math.round(troops / 4)));
+    const count = Math.max(4, Math.min(16, Math.round(troops / 3)));
     for (let sIdx = 0; sIdx < count; sIdx++) {
       const back = sIdx * 0.028;
       const tt = Math.max(0, t - back);
@@ -193,6 +197,12 @@ function drawWorld(ctx, W, H, map, state, view, myTable, drag, now) {
     ctx.fillStyle = kind === 'repel' ? '#9fd8ff' : '#ffc83d';
     ctx.fillText(text, x, ty);
     ctx.restore();
+  }
+  if (state.storm) {
+    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(120,10,10,0)');
+    vg.addColorStop(1, 'rgba(120,10,10,' + (0.34 + Math.sin(now / 300) * 0.08) + ')');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
   // duong keo xuat quan
   if (drag && drag.from !== null && drag.x !== undefined) {
