@@ -81,8 +81,17 @@ let lastBattles = [];
 function cleanText(s, max) {
   return String(s || '').replace(/[<>&"']/g, '').trim().slice(0, max);
 }
+// Danh tinh quoc gia theo spec UI v1.0: 10 mau x 10 bieu tuong,
+// cam dai mau vang/do/ngoc (mau ngu nghia) lam mau nuoc.
+const NATION_COLORS = ['#E8772E','#BFD93C','#62C23A','#2BAA5E','#22A6E6',
+  '#3C66E0','#7D5CE0','#B25AD6','#DE40B5','#EB4C88'];
+const NATION_SYMBOLS = ['dragon','tiger','eagle','lion','wolf',
+  'tower','sun','moon','crown','star'];
 function nationColor(table) {
-  return `hsl(${(table * 47) % 360} 78% 58%)`;
+  return NATION_COLORS[(table - 1) % 10];
+}
+function nationSymbol(table) {
+  return NATION_SYMBOLS[Math.floor((table - 1) / 10) % 10];
 }
 function getNation(table) {
   table = Math.max(1, Math.min(140, Math.floor(Number(table) || 1)));
@@ -96,7 +105,7 @@ function getNation(table) {
                       (Math.abs(b.x - capital.x) + Math.abs(b.y - capital.y)))[0] || capital;
   }
   const nation = {
-    table, name: `Bàn ${table}`, color: nationColor(table),
+    table, name: `Bàn ${table}`, color: nationColor(table), symbol: nationSymbol(table),
     capitalCell: spot.id, alive: true,
     troops: 130, food: 75, gold: 70, fort: 16, morale: 100,
     allies: new Map(), intel: new Map(), scoutedThisRound: new Set(),
@@ -196,7 +205,7 @@ function scaleFor(nation) {
 function nationView(nation, viewerNation) {
   const terr = territoryOf(nation.table).length;
   const view = {
-    table: nation.table, name: nation.name, color: nation.color, alive: nation.alive,
+    table: nation.table, name: nation.name, color: nation.color, symbol: nation.symbol, alive: nation.alive,
     territory: terr, capitalCell: nation.capitalCell,
     players: nationPlayers(nation.table).length,
     ally: viewerNation ? (viewerNation.allies.get(nation.table) || 0) >= round : false,
@@ -212,7 +221,7 @@ function nationView(nation, viewerNation) {
   }
   return view;
 }
-function personalState(player) {
+function personalState(player, includeMap = true) {
   const nation = nations.get(player.table);
   const targets = adjacentTargets(nation).map(cell => {
     const owner = cell.owner !== null ? nations.get(cell.owner) : null;
@@ -225,6 +234,12 @@ function personalState(player) {
       isCapital: cell.capitalOf !== null,
       ally: owner ? (nation.allies.get(owner.table) || 0) >= round : false,
       strength: owner ? estimateStrength(owner, nation) : { exact: true, defense: 20 + TERRAIN[cell.terrain].defense },
+      defense: (() => {
+        if (!owner) return 20 + TERRAIN[cell.terrain].defense;
+        const intel = nation.intel.get(owner.table);
+        if (intel && round - intel.round <= 2) return Math.round(defensePower(owner, cell));
+        return null; // chua trinh sat: thanh luc bi suong, chi hien khien uoc luong
+      })(),
     };
   });
   const { counts, targetVotes } = missionCounts(nation);
@@ -242,6 +257,14 @@ function personalState(player) {
     allies: [...nation.allies.entries()].filter(([, until]) => until >= round)
       .map(([table, until]) => ({ table, name: `Bàn ${table}`, untilRound: until })),
     report: lastReport.slice(0, 8),
+    ...(includeMap ? {
+      mapW: MAP_W, mapH: MAP_H,
+      // Ban do nen gon: chu dia hinh + mang chu so huu/thu do de tiet kiem bang thong
+      terrainStr: cells.map(c => c.terrain[0]).join(''),
+      owners: cells.map(c => c.owner || 0),
+      capitals: cells.map(c => c.capitalOf || 0),
+      nations: [...nations.values()].map(n => [n.table, n.color, n.symbol, n.alive ? 1 : 0]),
+    } : {}),
     aliveNations: [...nations.values()].filter(n => n.alive).length,
     totalNations: nations.size,
   };
@@ -249,7 +272,7 @@ function personalState(player) {
 function nationRanking(limit = 10) {
   return [...nations.values()]
     .map(n => ({
-      table: n.table, name: n.name, color: n.color, alive: n.alive,
+      table: n.table, name: n.name, color: n.color, symbol: n.symbol, alive: n.alive,
       territory: territoryOf(n.table).length,
       troops: Math.round(n.troops), fort: Math.round(n.fort),
       score: Math.round(territoryOf(n.table).length * 60 + n.troops + n.fort * 2 + Math.min(n.gold, 150) + Math.min(n.food, 150) + (n.alive ? 150 : 0)),
@@ -289,7 +312,7 @@ function sendTableState(table) {
   if (tableStateTimers.has(table)) return;
   tableStateTimers.set(table, setTimeout(() => {
     tableStateTimers.delete(table);
-    for (const p of nationPlayers(table)) if (!p.isBot) send(p.ws, personalState(p));
+    for (const p of nationPlayers(table)) if (!p.isBot) send(p.ws, personalState(p, false));
   }, 1200));
 }
 function sendAllStates() {

@@ -5,214 +5,490 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Đại Chiến Bàn Tiệc — YEP 2026</title>
 <style>
+  /* Spec UI v1.0 (Claude Design): doc game bang hinh/mau/anh sang, chu toi thieu */
+  :root{
+    --night950:#07060B;--night900:#0C0A12;--night800:#15121F;--night700:#1F1A2E;--night600:#2B2540;
+    --gold200:#FFF0B8;--gold300:#FFE08A;--gold400:#FFC83D;--gold500:#D99A1E;--gold700:#8A5A10;
+    --war:#E5363F;--warGlow:#FF5A4F;--ally:#22D3C5;--ash:#8C8A99;--ivory:#F6EFDD;--ivoryDim:#BFB8A6;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 560px at 50% -8%,#451a03 0%,#1c0f14 55%,#0b0608 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  #app{max-width:580px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 9px) 12px calc(env(safe-area-inset-bottom) + 10px)}
-  #top{display:flex;justify-content:space-between;gap:9px;align-items:stretch}
-  .pill{background:rgba(32,16,12,.78);border:1px solid rgba(251,191,36,.35);border-radius:15px;padding:7px 12px}
-  #nationName{font-weight:900;font-size:19px;line-height:1.25}
-  #nationName small{display:block;font-weight:600;opacity:.78;font-size:12px}
-  #clock{text-align:right;font-weight:900;font-size:20px;line-height:1.2}
-  #clock small{display:block;font-size:11.5px;font-weight:700;opacity:.85}
-  #stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:9px}
-  .stat{text-align:center;background:rgba(32,16,12,.78);border:1px solid rgba(251,191,36,.25);border-radius:13px;padding:6px 2px}
-  .stat b{display:block;font-size:16.5px}.stat small{opacity:.75;font-weight:700;font-size:10px}
-  #forecast{margin-top:8px;background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.45);border-radius:14px;padding:8px 11px;font-size:13.5px;font-weight:700;line-height:1.45}
-  h2{font-size:13px;letter-spacing:.06em;margin:10px 2px 6px;opacity:.94}
-  #missions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-  .mission{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:9px 3px;font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.3}
-  .mission i{display:block;font-size:21px;font-style:normal}
-  .mission small{display:block;opacity:.75;font-size:11px}
-  .mission.sel{border-color:#fbbf24;background:rgba(251,191,36,.24);box-shadow:0 0 18px rgba(251,191,36,.35)}
-  #targets{flex:1;min-height:90px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
-  .target{text-align:left;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);color:#fff;border-radius:14px;padding:9px 11px;cursor:pointer;font-size:13.5px;line-height:1.42;width:100%}
-  .target.sel{border-color:#f87171;background:rgba(248,113,113,.2)}
-  .target .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-  .target small{opacity:.82}
-  #report{margin-top:8px;background:rgba(0,0,0,.38);border-radius:13px;padding:8px 11px;font-size:12.5px;line-height:1.5;max-height:74px;overflow-y:auto}
-  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(1000px 620px at 50% -8%,#451a03 0%,#1c0f14 55%,#0b0608 100%);overflow:auto}
-  .cardBox{width:min(470px,100%);background:rgba(32,16,12,.95);border:1px solid rgba(251,191,36,.4);border-radius:26px;padding:24px 23px;box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center}
-  h1{margin:0;font-size:34px;line-height:1.16}
-  h1 .hot{background:linear-gradient(90deg,#f87171,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{opacity:.92;line-height:1.55;margin:11px 0 14px;font-size:15px}
-  .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;text-align:left}
-  .step{background:rgba(255,255,255,.07);border-radius:15px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.42}
-  .step i{font-style:normal;font-size:19px;margin-right:5px}
-  input.name,select{width:100%;padding:13px 15px;margin:0 0 9px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:16px;outline:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(900px 560px at 50% -8%,#241a33 0%,var(--night900) 55%,var(--night950) 100%);color:var(--ivory);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+  #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+  /* Header quoc gia */
+  #header{display:flex;gap:8px;align-items:stretch;height:64px;flex:none}
+  #flag{width:52px;flex:none;border-radius:10px;border:2px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+  #flag .sym{font-size:21px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+  #flag .num{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:19px;line-height:1.05;text-shadow:0 2px 3px rgba(0,0,0,.65)}
+  #stats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:4px}
+  .stat{display:flex;align-items:center;gap:5px;background:var(--night800);border:1px solid var(--night600);border-radius:9px;padding:0 8px;min-width:0}
+  .stat svg{width:19px;height:19px;flex:none}
+  .stat b{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:18px;line-height:1}
+  .stat.danger{border-color:var(--war);animation:blink 1s infinite}
+  .stat.danger b{color:var(--warGlow)}
+  @keyframes blink{0%,100%{box-shadow:0 0 0 rgba(229,54,63,0)}50%{box-shadow:0 0 14px rgba(229,54,63,.75)}}
+  #clock{width:64px;flex:none;position:relative;display:flex;align-items:center;justify-content:center}
+  #clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  #clockNum{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:24px}
+  #clock.low #clockNum{color:var(--warGlow)}
+  #clock.pulse{animation:pulse .3s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.13)}}
+  /* Ban do mini */
+  #mapBox{flex:none;height:260px;position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--night600);background:#0a1410;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+  #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #locator{position:absolute;left:8px;top:8px;width:64px;height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(7,6,11,.72);pointer-events:none}
+  #reportLine{position:absolute;left:10px;right:10px;bottom:9px;text-align:center;font-weight:700;font-size:15px;background:rgba(7,6,11,.78);border:1px solid var(--gold500);border-radius:12px;padding:8px 10px;display:none}
+  /* Thanh luc */
+  #power{flex:none;height:52px;display:flex;align-items:center;gap:8px;background:var(--night800);border:1px solid var(--night600);border-radius:14px;padding:0 12px}
+  #power .pnum{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:22px;min-width:44px;text-align:center}
+  #power .pnum.atk{color:var(--warGlow)} #power .pnum.def{color:#7FD6FF}
+  #powerTrack{flex:1;height:20px;border-radius:10px;overflow:hidden;display:flex;background:#2b3f66;position:relative;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+  #powerAtk{height:100%;background:linear-gradient(180deg,#FF8A3D,var(--war));transition:width .4s ease}
+  #powerDef{height:100%;flex:1;background:linear-gradient(180deg,#4F7FB8,#2b3f66)}
+  #powerDef.fog{background:repeating-linear-gradient(45deg,#5A5868 0 8px,#3c3a48 8px 16px)}
+  #powerMid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--gold200);opacity:.9}
+  /* Nut nhiem vu */
+  #missions{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+  .mrow{flex:1;display:flex;gap:6px;min-height:0}
+  .mission{flex:1;border:2px solid var(--night600);background:var(--night800);border-radius:14px;padding:0;cursor:pointer;color:var(--ivory);display:flex;flex-direction:column;overflow:hidden;transition:opacity .2s,border-color .2s;min-width:0}
+  .mission .art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+  .mission .art img{width:100%;height:100%;object-fit:cover;display:block}
+  .mission .crew{flex:none;height:34px;display:flex;align-items:center;justify-content:center;gap:3px;background:rgba(0,0,0,.35);padding:0 6px}
+  .mission .crew .dot{width:9px;height:9px;border-radius:50%;background:var(--ivoryDim);flex:none}
+  .mission .crew .dot.me{background:var(--gold400);box-shadow:0 0 7px var(--gold400)}
+  .mission .crew b{font-family:Oswald,system-ui,sans-serif;font-size:17px;margin-left:4px}
+  .mission.sel{border:3px solid var(--gold400);box-shadow:0 0 18px rgba(255,200,61,.5);animation:breathe 2.4s ease-in-out infinite}
+  .mission.dim{opacity:.72}
+  .mission:active{transform:scale(.96)}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+  #missions.locked .mission{opacity:.45;pointer-events:none;filter:saturate(.4)}
+  /* Overlay vao game / ket thuc */
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(1000px 620px at 50% -8%,#2b1d3d 0%,var(--night900) 55%,var(--night950) 100%);overflow:auto}
+  .cardBox{width:min(420px,100%);text-align:center}
+  h1{margin:0 0 12px;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:29px;letter-spacing:.02em;color:var(--gold300);text-shadow:0 3px 0 var(--gold700),0 8px 22px rgba(0,0,0,.7)}
+  #bigFlag{width:190px;height:238px;margin:0 auto 14px;border-radius:8px 8px 26px 26px;border:3px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 24px 50px rgba(0,0,0,.65),inset 0 2px 0 rgba(255,255,255,.4);transition:background .3s}
+  #bigFlag .sym{font-size:64px;line-height:1.1;text-shadow:0 4px 8px rgba(0,0,0,.6)}
+  #bigFlag .lbl{font-size:13px;font-weight:800;letter-spacing:.35em;opacity:.92}
+  #bigFlag .num{font-family:Oswald,system-ui,sans-serif;font-weight:700;font-size:82px;line-height:.95;text-shadow:0 4px 10px rgba(0,0,0,.65)}
+  input.name,select{width:100%;padding:13px 15px;margin:0 0 9px;border-radius:14px;border:1.5px solid var(--night600);background:var(--night800);color:var(--ivory);font-size:16px;outline:none;text-align:center}
   select option{color:#111}
-  button.big{width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(90deg,#dc2626,#f59e0b);color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+  button.big{width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(180deg,var(--gold300),var(--gold500));color:#3a2403;font-size:19px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 12px 30px rgba(217,154,30,.4);animation:breathe 2.4s ease-in-out infinite}
   #finished{display:none}
-  #winnerList{text-align:left;margin:14px 0;font-size:16px;line-height:1.9}
+  #winnerList{text-align:left;margin:14px auto;max-width:320px;font-size:17px;line-height:2}
+  .podium{font-size:64px;line-height:1.15}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="top">
-    <div class="pill"><div id="nationName">⚔️ Quốc gia của bạn<small id="meLine">YEP 2026 · ngồi tại bàn</small></div></div>
-    <div class="pill" id="clock"><span id="remain">--</span><small id="roundLine">Chuẩn bị</small></div>
+  <div id="header">
+    <div id="flag"><div class="sym" id="flagSym">★</div><div class="num" id="flagNum">–</div></div>
+    <div id="stats"></div>
+    <div id="clock">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="#2B2540" stroke-width="5"/><circle id="clockArc" cx="32" cy="32" r="28" fill="none" stroke="#FFC83D" stroke-width="5" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="0"/></svg>
+      <div id="clockNum">--</div>
+    </div>
   </div>
-  <div id="stats">
-    <div class="stat"><b id="stTroops">–</b><small>⚔️ QUÂN</small></div>
-    <div class="stat"><b id="stFood">–</b><small>🍞 LƯƠNG</small></div>
-    <div class="stat"><b id="stGold">–</b><small>🪙 VÀNG</small></div>
-    <div class="stat"><b id="stFort">–</b><small>🏰 THÀNH</small></div>
-    <div class="stat"><b id="stMorale">–</b><small>🔥 TINH THẦN</small></div>
-    <div class="stat"><b id="stTerr">–</b><small>🗺 LÃNH THỔ</small></div>
+  <div id="mapBox">
+    <canvas id="map"></canvas>
+    <canvas id="locator" width="128" height="88"></canvas>
+    <div id="reportLine"></div>
   </div>
-  <div id="forecast">Đang chờ hội đồng quân sự của bàn…</div>
-  <h2>🎖 NHIỆM VỤ CỦA BẠN VÒNG NÀY <span style="opacity:.65;letter-spacing:0">(bàn bạc với cả bàn rồi chọn)</span></h2>
-  <div id="missions"></div>
-  <h2>🎯 MỤC TIÊU GIÁP BIÊN <span style="opacity:.65;letter-spacing:0">(chọn đất để đánh / trinh sát)</span></h2>
-  <div id="targets"></div>
-  <div id="report">Chiến báo sẽ hiện ở đây sau mỗi vòng.</div>
+  <div id="power">
+    <div class="pnum atk" id="powAtk">0</div>
+    <div id="powerTrack"><div id="powerAtk" style="width:50%"></div><div id="powerDef"></div><div id="powerMid"></div></div>
+    <div class="pnum def" id="powDef">?</div>
+  </div>
+  <div id="missions">
+    <div class="mrow" id="mrow1"></div>
+    <div class="mrow" id="mrow2"></div>
+  </div>
 </div>
 
 <div class="overlay" id="join">
   <div class="cardBox">
-    <h1>ĐẠI CHIẾN<br><span class="hot">BÀN TIỆC</span> ⚔️</h1>
-    <p class="sub">Mỗi bàn tiệc là một <b>quốc gia</b> trên bản đồ chiến tranh. Ngồi yên tại bàn, cùng cả bàn bày binh bố trận: sản xuất, tuyển quân, xây thành, trinh sát, liên minh — rồi đánh chiếm lãnh thổ của bàn khác. <b>Không có xúc xắc</b>: thắng thua do chiến thuật. Bàn trụ lại cuối cùng thắng!</p>
-    <div class="steps">
-      <div class="step"><i>🌾</i>Nuôi quân bằng lương, hết lương là đào ngũ</div>
-      <div class="step"><i>🔭</i>Trinh sát mới biết quân địch thật</div>
-      <div class="step"><i>⚔️</i>Đánh ra ngoài thì thủ đô trống</div>
-      <div class="step"><i>🤝</i>Liên minh với bàn mạnh bên cạnh</div>
-    </div>
+    <h1>ĐẠI CHIẾN BÀN TIỆC</h1>
+    <div id="bigFlag"><div class="sym" id="bigSym">★</div><div class="lbl">BÀN</div><div class="num" id="bigNum">?</div></div>
     <input class="name" id="name" maxlength="24" placeholder="Tên của bạn" autocomplete="name">
-    <input class="name" id="table" type="number" min="1" max="140" placeholder="Số bàn của bạn (ví dụ: 12)" inputmode="numeric">
+    <input class="name" id="table" type="number" min="1" max="140" placeholder="Số bàn" inputmode="numeric">
     <select id="dept">
       <option>Kinh doanh</option><option>Marketing</option><option>Vận hành</option>
       <option>CNTT</option><option>Nhân sự</option><option>Tài chính</option>
       <option>Chăm sóc khách hàng</option><option>Khách mời</option>
     </select>
-    <button class="big" id="joinBtn">⚔️ VÀO HỘI ĐỒNG QUÂN SỰ</button>
-    <p class="sub" style="font-size:12.5px;margin:11px 0 0">Cả bàn nhập cùng một số bàn để cùng một quốc gia.</p>
+    <button class="big" id="joinBtn">⚔ VÀO TRẬN</button>
   </div>
 </div>
 
 <div class="overlay" id="finished">
   <div class="cardBox">
-    <h1>🏆 CHIẾN TRANH<br><span class="hot">KẾT THÚC!</span></h1>
-    <p class="sub" id="winnerLine"></p>
+    <div class="podium">🏆</div>
+    <h1 id="winnerLine">CHIẾN TRANH KẾT THÚC</h1>
     <div id="winnerList"></div>
-    <p class="sub" id="mvpLine"></p>
+    <p id="mvpLine" style="font-weight:700"></p>
   </div>
 </div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const MISSIONS = [
-  ['produce', '🌾', 'Sản xuất'], ['recruit', '🎖', 'Tuyển quân'],
-  ['attack', '⚔️', 'Ra trận'], ['defend', '🛡', 'Thủ thành'],
-  ['build', '🏰', 'Xây thành'], ['scout', '🔭', 'Trinh sát'],
-  ['diplomacy', '🤝', 'Ngoại giao'],
-];
-let ws = null, myId = null, state = null, phaseEndsAt = 0;
+const SYMBOLS = { dragon:'🐉', tiger:'🐅', eagle:'🦅', lion:'🦁', wolf:'🐺', tower:'♜', sun:'☀', moon:'☾', crown:'♛', star:'★' };
+const NATION_COLORS = ['#E8772E','#BFD93C','#62C23A','#2BAA5E','#22A6E6','#3C66E0','#7D5CE0','#B25AD6','#DE40B5','#EB4C88'];
+const NATION_SYMBOLS = ['dragon','tiger','eagle','lion','wolf','tower','sun','moon','crown','star'];
+function identity(table){ return { color: NATION_COLORS[(table-1)%10], symbol: NATION_SYMBOLS[Math.floor((table-1)/10)%10] }; }
+
+/* Icon nhiem vu ve bang SVG theo spec 2.2 (canh vat chinh + vat phu, hai tong mau) */
+const ART = {
+  produce:`<svg viewBox="0 0 96 96"><rect x="52" y="52" width="34" height="36" rx="7" fill="#7A5230"/><path d="M52 62h34" stroke="#5b3c20" stroke-width="4"/><ellipse cx="69" cy="52" rx="15" ry="7" fill="#E9DFC4"/><g stroke="#8DBB3F" stroke-width="5" stroke-linecap="round"><path d="M30 88V34"/><path d="M20 88V44"/><path d="M40 88V44"/></g><g fill="#E8C84A"><ellipse cx="30" cy="26" rx="6" ry="13"/><ellipse cx="19" cy="36" rx="5" ry="11" transform="rotate(-18 19 36)"/><ellipse cx="41" cy="36" rx="5" ry="11" transform="rotate(18 41 36)"/></g><rect x="17" y="66" width="27" height="7" rx="3" fill="#B07A3A"/></svg>`,
+  recruit:`<svg viewBox="0 0 96 96"><path d="M8 88 L34 40 L60 88Z" fill="#5b6b52"/><path d="M34 40 L34 88" stroke="#42503c" stroke-width="4"/><rect x="66" y="10" width="5" height="78" fill="#7A5230"/><path d="M71 12 L92 20 L71 30Z" fill="#E5363F"/><circle cx="52" cy="34" r="11" fill="#E8B98A"/><path d="M40 32a12 12 0 0 1 24 0Z" fill="#6F8FB0"/><rect x="39" y="30" width="26" height="5" rx="2" fill="#4c6582"/><path d="M42 46h20l4 26H38Z" fill="#6F8FB0"/><rect x="42" y="58" width="20" height="6" fill="#B07A3A"/><path d="M62 50 L70 34" stroke="#E8B98A" stroke-width="7" stroke-linecap="round"/></svg>`,
+  attack:`<svg viewBox="0 0 96 96"><path d="M48 90c-14-8-20-20-14-34 4 6 8 8 10 8-2-12 2-24 12-34 0 14 6 20 10 28 4 10 0 24-18 32Z" fill="#FF8A3D"/><path d="M48 88c-8-6-11-14-7-23 3 4 5 5 7 5 0-8 3-15 8-20 1 10 5 14 6 20 1 8-5 16-14 18Z" fill="#FFC83D"/><g stroke-linecap="round"><path d="M22 16 L66 72" stroke="#D7DEE8" stroke-width="8"/><path d="M74 16 L30 72" stroke="#B9C4D4" stroke-width="8"/><path d="M16 10l12 12M80 10L68 22" stroke="#7A5230" stroke-width="7"/><circle cx="14" cy="8" r="5" fill="#B07A3A"/><circle cx="82" cy="8" r="5" fill="#B07A3A"/></g></svg>`,
+  defend:`<svg viewBox="0 0 96 96"><path d="M14 88V40h10v-8h10v8h28v-8h10v8h10v48Z" fill="#8C93A8"/><path d="M14 88V40h10v-8h10v8h28v-8h10v8h10v48" fill="none" stroke="#5d6376" stroke-width="3"/><path d="M40 88V64a8 8 0 0 1 16 0v24Z" fill="#3a3f52"/><path d="M48 12l20 7v20c0 16-9 26-20 32C37 65 28 55 28 39V19Z" fill="#4F7FB8" stroke="#FFC83D" stroke-width="4"/><path d="M48 20v42M36 32h24" stroke="#FFC83D" stroke-width="5" stroke-linecap="round"/></svg>`,
+  build:`<svg viewBox="0 0 96 96"><rect x="30" y="38" width="36" height="50" fill="#A85B32"/><path d="M30 52h36M30 66h36M42 38v14M54 52v14M42 66v22" stroke="#7c3f20" stroke-width="4"/><path d="M26 38h44l-6-12H32Z" fill="#C46A3A"/><path d="M12 88V20h58" stroke="#7A5230" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M12 34 L34 20" stroke="#7A5230" stroke-width="5"/><path d="M62 20v18" stroke="#E9DFC4" stroke-width="3"/><rect x="50" y="38" width="24" height="16" rx="2" fill="#8C93A8" stroke="#5d6376" stroke-width="3"/></svg>`,
+  scout:`<svg viewBox="0 0 96 96"><path d="M6 22c14-10 30-10 42 0-12 2-18 6-22 12-4-6-10-10-20-12Z" fill="#3E4C86"/><circle cx="50" cy="24" r="5" fill="#E9DFC4"/><g transform="rotate(-24 48 62)"><rect x="24" y="50" width="34" height="17" rx="8" fill="#B07A3A"/><rect x="52" y="46" width="26" height="25" rx="9" fill="#8a5c28"/><ellipse cx="79" cy="58" rx="6" ry="11" fill="#7FD6FF"/><rect x="16" y="53" width="10" height="11" rx="4" fill="#6e471e"/></g><path d="M78 34l10-8M84 46l12-4" stroke="#FFE08A" stroke-width="4" stroke-linecap="round"/></svg>`,
+  diplomacy:`<svg viewBox="0 0 96 96"><rect x="22" y="16" width="52" height="64" rx="6" fill="#E9DFC4"/><path d="M32 32h32M32 44h32M32 56h20" stroke="#8a7a55" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="48" rx="7" ry="32" fill="#d8c9a3"/><ellipse cx="74" cy="48" rx="7" ry="32" fill="#d8c9a3"/><path d="M40 66l8 18 8-18" fill="#22D3C5"/><circle cx="48" cy="64" r="11" fill="#0E8F86" stroke="#FFE08A" stroke-width="3"/><path d="M43 64l4 4 7-8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+};
+const STAT_ICONS = {
+  food:`<svg viewBox="0 0 24 24"><path d="M5 21c-1-6 1-12 7-14 6 2 8 8 7 14Z" fill="#C9A15A"/><path d="M8 7h8" stroke="#7A5230" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  troops:`<svg viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0Z" fill="#6F8FB0"/><rect x="3" y="15" width="18" height="3" rx="1.5" fill="#4c6582"/><path d="M12 4v5" stroke="#E5363F" stroke-width="3" stroke-linecap="round"/></svg>`,
+  fort:`<svg viewBox="0 0 24 24"><path d="M5 21V9h3V6h3v3h2V6h3v3h3v12Z" fill="#8C93A8"/><path d="M10 21v-5a2 2 0 0 1 4 0v5Z" fill="#3a3f52"/></svg>`,
+  gold:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#FFC83D" stroke="#D99A1E" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#D99A1E" stroke-width="2"/></svg>`,
+  morale:`<svg viewBox="0 0 24 24"><path d="M12 21C6 16 3 12.5 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.5-3 7-9 12Z" fill="#E5363F"/></svg>`,
+  territory:`<svg viewBox="0 0 24 24"><path d="M4 20 9 6l5 7 3-4 3 11Z" fill="#62C23A"/><rect x="11" y="3" width="2" height="9" fill="#7A5230"/><path d="M13 3l6 2-6 2Z" fill="#FFC83D"/></svg>`,
+};
+const MISSIONS = ['produce','recruit','attack','defend','build','scout','diplomacy'];
+let ws=null, myId=null, state=null, phaseEndsAt=0, planTotal=35;
+let camX=null, camY=null; // tam khung ban do mini (toa do o)
 $('name').value = localStorage.getItem('dcbt_name') || '';
 $('table').value = localStorage.getItem('dcbt_table') || '';
 $('dept').value = localStorage.getItem('dcbt_dept') || 'Kinh doanh';
+function previewFlag(){
+  const t = Number($('table').value) || 0;
+  if (t >= 1) { const idn = identity(t); $('bigFlag').style.background = idn.color; $('bigSym').textContent = SYMBOLS[idn.symbol]; $('bigNum').textContent = t; }
+  else { $('bigFlag').style.background = '#2B2540'; $('bigSym').textContent = '★'; $('bigNum').textContent = '?'; }
+}
+$('table').addEventListener('input', previewFlag); previewFlag();
 
-function sendMsg(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
-function sendOrder() {
+function sendMsg(o){ if (ws && ws.readyState===1) ws.send(JSON.stringify(o)); }
+function sendOrder(){
   if (!state) return;
-  sendMsg({
-    t: 'order', mission: state.you.mission,
-    targetCell: state.you.targetCell, allyTable: state.you.allyTable,
-  });
+  sendMsg({ t:'order', mission:state.you.mission, targetCell:state.you.targetCell, allyTable:state.you.allyTable });
+  if (navigator.vibrate) navigator.vibrate(15);
 }
-function strengthText(t) {
-  if (t.ownerTable === null) return `Thủ đất trống: ${t.strength.defense}`;
-  if (t.strength.exact) {
-    return `Quân ${t.strength.troops} · Thành ${t.strength.fort} · Lương ${t.strength.food} · Lãnh thổ ${t.strength.territory} (đã trinh sát)`;
-  }
-  return `Sức mạnh ước lượng: ${t.strength.label} — cử trinh sát để biết số thật`;
-}
-function render(m) {
-  state = m;
-  phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
-  const n = m.nation;
-  $('nationName').firstChild.textContent = `⚔️ ${n.name}${n.alive ? '' : ' 💀 ĐÃ BỊ XÓA SỔ'} `;
-  $('meLine').textContent = `${m.you.name} · ${m.you.dept} · ⭐ ${m.you.score} điểm cống hiến · ${n.players} người trong nước`;
-  $('roundLine').textContent = m.phase === 'planning' ? `Vòng ${m.round}/${m.maxRounds} · bày binh`
-    : m.phase === 'report' ? `Vòng ${m.round}/${m.maxRounds} · chiến báo`
-    : m.phase === 'lobby' ? 'Chờ MC khai chiến' : m.phase;
-  $('stTroops').textContent = n.troops; $('stFood').textContent = n.food;
-  $('stGold').textContent = n.gold; $('stFort').textContent = n.fort;
-  $('stMorale').textContent = n.morale; $('stTerr').textContent = n.territory;
-  const f = m.forecast;
-  const target = m.targets.find(t => t.cellId === f.topTargetCell);
-  $('forecast').innerHTML = !n.alive
-    ? '💀 Quốc gia của bạn đã bị xóa sổ. Ngồi xem các bàn còn lại đánh nhau và cổ vũ đồng minh cũ nhé.'
-    : `🧭 Dự báo vòng này: <b>${f.attackers} người ra trận</b>, xuất quân ${f.committed}, sức công khoảng <b>${f.attackPower}</b>${target ? ` vào <b>${target.ownerName}</b> (${target.terrainIcon} ${target.terrainName})` : ' — chưa chọn mục tiêu'} · sức thủ thủ đô còn <b>${f.homeDefense}</b>. Còn ${m.aliveNations}/${m.totalNations} quốc gia sống sót.`;
-  $('missions').innerHTML = MISSIONS.map(([id, icon, name]) =>
-    `<button class="mission ${m.you.mission === id ? 'sel' : ''}" data-mission="${id}"><i>${icon}</i>${name}<small>${m.missionCounts[id] || 0} người</small></button>`).join('');
-  document.querySelectorAll('.mission').forEach(el => {
-    el.onclick = () => { state.you.mission = el.dataset.mission; sendOrder(); render(state); };
-  });
-  $('targets').innerHTML = m.targets.length ? m.targets.map(t =>
-    `<button class="target ${m.you.targetCell === t.cellId ? 'sel' : ''}" data-cell="${t.cellId}" data-owner="${t.ownerTable ?? ''}">
-      <span class="dot" style="background:${t.ownerColor || '#6b7280'}"></span><b>${t.isCapital ? '👑 Thủ đô ' : ''}${t.ownerName}</b>
-      · ${t.terrainIcon} ${t.terrainName} (thủ địa hình +${t.terrainDefense})${t.ally ? ' · 🤝 Đồng minh' : ''}
-      ${m.targetVotes[t.cellId] ? ` · ⚔️ ${m.targetVotes[t.cellId]} phiếu đánh` : ''}
-      <br><small>${strengthText(t)}</small>
-    </button>`).join('')
-    : '<div class="target">Không còn đất giáp biên — quốc gia của bạn đã bị bao vây hoặc đã thắng.</div>';
-  document.querySelectorAll('.target[data-cell]').forEach(el => {
-    el.onclick = () => {
-      state.you.targetCell = Number(el.dataset.cell);
-      if (state.you.mission === 'diplomacy' && el.dataset.owner) {
-        state.you.allyTable = Number(el.dataset.owner);
-      }
-      sendOrder(); render(state);
-    };
-  });
-  if (m.report && m.report.length) $('report').innerHTML = m.report.join('<br>');
-}
-setInterval(() => {
-  if (!phaseEndsAt) return;
-  const sec = Math.max(0, Math.ceil((phaseEndsAt - Date.now()) / 1000));
-  $('remain').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-}, 250);
 
-function connect() {
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+/* ---------- Ban do mini 7x5, cham truc tiep, keo de dich khung ---------- */
+const mapCv = $('map'), mctx = mapCv.getContext('2d');
+const groundImg = new Image(); groundImg.src = 'assets/ground.jpg';
+const castleImg = new Image(); castleImg.src = 'assets/castle.png';
+function hashCell(x,y){ let h=(x*374761393)^(y*668265263); h=(h^(h>>13))*1274126177; return ((h^(h>>16))>>>0)/4294967295; }
+function drawTree(ctx,x,y,r){
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.25,y+r*.75,r*.85,r*.32,0,0,7); ctx.fill();
+  ctx.fillStyle='#5b3c20'; ctx.fillRect(x-r*.09,y+r*.25,r*.18,r*.5);
+  for(const [dx,dy,rr,c] of [[0,-.25,.62,'#1e5c2e'],[-.35,.05,.45,'#276b36'],[.35,.05,.45,'#2f7d3e'],[0,.18,.5,'#35914a']]){
+    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x+dx*r,y+dy*r,rr*r,0,7); ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,240,180,.35)'; ctx.beginPath(); ctx.arc(x-r*.2,y-r*.45,r*.22,0,7); ctx.fill();
+}
+function drawMountain(ctx,x,y,r){
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.2,y+r*.7,r*.95,r*.3,0,0,7); ctx.fill();
+  ctx.fillStyle='#6b6259'; ctx.beginPath(); ctx.moveTo(x-r*.85,y+r*.7); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#8a7f73'; ctx.beginPath(); ctx.moveTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.lineTo(x+r*.1,y+r*.7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(x-r*.28,y-r*.38); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.28,y-r*.38); ctx.lineTo(x+r*.1,y-r*.5); ctx.lineTo(x,y-r*.34); ctx.lineTo(x-r*.12,y-r*.52); ctx.closePath(); ctx.fill();
+}
+function drawSoldier(ctx,x,y,r,color,bob){
+  const yy=y+Math.sin(bob)*r*.12;
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,yy+r*.85,r*.62,r*.22,0,0,7); ctx.fill();
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,yy+r*.28,r*.52,0,7); ctx.fill();
+  ctx.fillStyle='#e8b98a'; ctx.beginPath(); ctx.arc(x,yy-r*.32,r*.38,0,7); ctx.fill();
+  ctx.fillStyle='#9aa7b8'; ctx.beginPath(); ctx.arc(x,yy-r*.42,r*.42,Math.PI,0); ctx.fill();
+  ctx.fillRect(x-r*.42,yy-r*.46,r*.84,r*.14);
+  ctx.strokeStyle='#d7dee8'; ctx.lineWidth=Math.max(1.2,r*.16); ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x+r*.5,yy+r*.1); ctx.lineTo(x+r*.85,yy-r*.55); ctx.stroke();
+}
+const TERRAIN_FILL = { plain:'#33512b', forest:'#1d4028', river:'#1d4258', mountain:'#453d36' };
+function drawMap(now){
+  if (!state || !state.cells) return;
+  const box = $('mapBox').getBoundingClientRect();
+  const dpr = devicePixelRatio || 1;
+  if (mapCv.width !== Math.round(box.width*dpr)) { mapCv.width = box.width*dpr; mapCv.height = box.height*dpr; }
+  const W = mapCv.width, H = mapCv.height;
+  const cellPx = Math.min(W/7, H/5);
+  const ox = (W - cellPx*7)/2, oy = (H - cellPx*5)/2;
+  const nationByTable = Object.fromEntries((state.nations||[]).map(n=>[n.table,n]));
+  const targetIds = new Set(state.targets.map(t=>t.cellId));
+  mctx.clearRect(0,0,W,H);
+  if (groundImg.complete && groundImg.naturalWidth){
+    const sc = Math.max(W/groundImg.naturalWidth, H/groundImg.naturalHeight);
+    mctx.drawImage(groundImg,(W-groundImg.naturalWidth*sc)/2,(H-groundImg.naturalHeight*sc)/2,groundImg.naturalWidth*sc,groundImg.naturalHeight*sc);
+  } else { mctx.fillStyle='#8a7a52'; mctx.fillRect(0,0,W,H); }
+  const startX = Math.round(camX - 3), startY = Math.round(camY - 2);
+  const pos = {};
+  const castles = [];
+  for (let vy=0; vy<5; vy++) for (let vx=0; vx<7; vx++){
+    const gx = startX+vx, gy = startY+vy;
+    const x = ox+vx*cellPx, y = oy+vy*cellPx;
+    if (gx<0||gy<0||gx>=state.mapW||gy>=state.mapH){
+      mctx.fillStyle='rgba(7,6,11,.88)'; mctx.fillRect(x,y,cellPx,cellPx); continue;
+    }
+    const cell = state.cells[gy*state.mapW+gx];
+    pos[cell.id] = { x:x+cellPx/2, y:y+cellPx/2 };
+    const rnd = hashCell(gx,gy);
+    // lop mau dia hinh + lanh tho
+    const tint = {plain:'rgba(120,160,60,.20)',forest:'rgba(20,80,40,.34)',river:'rgba(30,110,180,.45)',mountain:'rgba(90,80,70,.30)'}[cell.terrain];
+    mctx.fillStyle = tint; mctx.fillRect(x,y,cellPx,cellPx);
+    if (cell.owner !== null && nationByTable[cell.owner]){
+      mctx.globalAlpha = cell.capitalOf ? .34 : .42;
+      mctx.fillStyle = nationByTable[cell.owner].color;
+      mctx.fillRect(x,y,cellPx,cellPx);
+      mctx.globalAlpha = 1;
+      mctx.strokeStyle = nationByTable[cell.owner].color; mctx.lineWidth = 2*dpr;
+      mctx.strokeRect(x+1,y+1,cellPx-2,cellPx-2);
+    } else {
+      mctx.strokeStyle = 'rgba(60,45,25,.35)'; mctx.lineWidth = 1*dpr;
+      mctx.strokeRect(x+.5,y+.5,cellPx-1,cellPx-1);
+    }
+    // vat the dia hinh
+    if (cell.terrain==='forest'){
+      drawTree(mctx,x+cellPx*.32,y+cellPx*.42,cellPx*.34);
+      drawTree(mctx,x+cellPx*.68,y+cellPx*.62,cellPx*.28);
+      if (rnd>.5) drawTree(mctx,x+cellPx*.55,y+cellPx*.3,cellPx*.22);
+    } else if (cell.terrain==='mountain'){
+      drawMountain(mctx,x+cellPx/2,y+cellPx/2,cellPx*.46);
+    } else if (cell.terrain==='river'){
+      mctx.strokeStyle='rgba(160,220,255,.75)'; mctx.lineWidth=2.4*dpr; mctx.lineCap='round';
+      for(let i=0;i<3;i++){
+        const yy=y+cellPx*(.3+i*.22), off=Math.sin(now/500+i+gx)*cellPx*.05;
+        mctx.beginPath(); mctx.moveTo(x+cellPx*.18+off,yy);
+        mctx.quadraticCurveTo(x+cellPx*.5,yy-cellPx*.09,x+cellPx*.82+off,yy); mctx.stroke();
+      }
+    } else if (rnd>.72){
+      drawTree(mctx,x+cellPx*.72,y+cellPx*.68,cellPx*.2);
+    }
+    if (cell.capitalOf) castles.push({cell,x,y});
+    else if (cell.owner !== null){
+      // co nho tren dat chiem duoc + linh gac
+      const col = nationByTable[cell.owner].color;
+      mctx.strokeStyle='#4a3220'; mctx.lineWidth=2*dpr;
+      mctx.beginPath(); mctx.moveTo(x+cellPx*.5,y+cellPx*.72); mctx.lineTo(x+cellPx*.5,y+cellPx*.3); mctx.stroke();
+      mctx.fillStyle=col; mctx.beginPath();
+      mctx.moveTo(x+cellPx*.5,y+cellPx*.3); mctx.lineTo(x+cellPx*.78,y+cellPx*.4); mctx.lineTo(x+cellPx*.5,y+cellPx*.5);
+      mctx.closePath(); mctx.fill();
+      drawSoldier(mctx,x+cellPx*.3,y+cellPx*.68,cellPx*.16,col,now/160+gx*2+gy);
+    }
+    if (targetIds.has(cell.id) && state.phase==='planning'){
+      const pulse = .55 + Math.sin(now/190)*.45;
+      mctx.strokeStyle = `rgba(255,70,55,${pulse})`; mctx.lineWidth = 3.5*dpr;
+      mctx.beginPath(); mctx.arc(x+cellPx/2,y+cellPx/2,cellPx*0.44,0,7); mctx.stroke();
+      const votes = state.targetVotes[cell.id] || 0;
+      for (let i=0;i<Math.min(votes,5);i++){
+        mctx.fillStyle = '#FFE08A';
+        mctx.beginPath(); mctx.arc(x+cellPx*0.18+i*cellPx*0.16, y+cellPx*0.88, cellPx*0.07, 0, 7); mctx.fill();
+      }
+    }
+    if (state.you.targetCell === cell.id){
+      mctx.strokeStyle = '#FFC83D'; mctx.lineWidth = 4*dpr;
+      mctx.beginPath(); mctx.arc(x+cellPx/2,y+cellPx/2,cellPx*0.47,0,7); mctx.stroke();
+    }
+  }
+  // thanh thu do ve sau cung, to hon o dat
+  for (const {cell,x,y} of castles){
+    const nation = nationByTable[cell.capitalOf];
+    const cw = cellPx*1.55, chh = cw*0.75;
+    if (castleImg.complete && castleImg.naturalWidth){
+      mctx.drawImage(castleImg, x+cellPx/2-cw/2, y+cellPx*0.92-chh, cw, chh);
+    }
+    // vong mau nuoc + so ban
+    mctx.fillStyle = nation ? nation.color : '#888';
+    mctx.beginPath(); mctx.arc(x+cellPx*.82,y+cellPx*.2,cellPx*.21,0,7); mctx.fill();
+    mctx.strokeStyle='#fff'; mctx.lineWidth=2*dpr; mctx.stroke();
+    mctx.font=`700 ${cellPx*.26}px Oswald, system-ui`; mctx.textAlign='center'; mctx.textBaseline='middle';
+    mctx.fillStyle='#fff'; mctx.fillText(String(cell.capitalOf),x+cellPx*.82,y+cellPx*.21);
+    // doi linh quanh thanh
+    if (nation) for(let i=0;i<4;i++){
+      drawSoldier(mctx, x+cellPx*(.14+i*.24), y+cellPx*.9, cellPx*.13, nation.color, now/150+i*1.7+cell.id);
+    }
+  }
+  // mui ten hanh quan + linh di chuyen
+  const cap = state.cells[state.nation.capitalCell];
+  if (cap && state.you.targetCell !== null && pos[cap.id] && pos[state.you.targetCell]){
+    const a = pos[cap.id], b = pos[state.you.targetCell];
+    const grad = mctx.createLinearGradient(a.x,a.y,b.x,b.y);
+    grad.addColorStop(0,'rgba(255,200,61,.25)'); grad.addColorStop(1,'rgba(255,70,55,.95)');
+    mctx.strokeStyle = grad; mctx.lineWidth = cellPx*.16; mctx.lineCap='round';
+    mctx.beginPath(); mctx.moveTo(a.x,a.y); mctx.lineTo(b.x,b.y); mctx.stroke();
+    const ang = Math.atan2(b.y-a.y,b.x-a.x);
+    mctx.fillStyle='rgba(255,70,55,.95)';
+    mctx.beginPath();
+    mctx.moveTo(b.x+Math.cos(ang)*cellPx*.3,b.y+Math.sin(ang)*cellPx*.3);
+    mctx.lineTo(b.x+Math.cos(ang+2.5)*cellPx*.3,b.y+Math.sin(ang+2.5)*cellPx*.3);
+    mctx.lineTo(b.x+Math.cos(ang-2.5)*cellPx*.3,b.y+Math.sin(ang-2.5)*cellPx*.3);
+    mctx.closePath(); mctx.fill();
+    for(let i=0;i<6;i++){
+      const t=((now/1400)+i/6)%1;
+      drawSoldier(mctx,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,cellPx*.15,state.nation.color,now/110+i*2);
+    }
+  }
+  drawLocator(startX, startY);
+}
+function drawLocator(startX, startY){
+  const c = $('locator'), ctx = c.getContext('2d');
+  if (!state || !state.cells) return;
+  const cw = c.width/state.mapW, ch = c.height/state.mapH;
+  const nationByTable = Object.fromEntries((state.nations||[]).map(n=>[n.table,n]));
+  ctx.clearRect(0,0,c.width,c.height);
+  for (const cell of state.cells){
+    ctx.fillStyle = cell.owner!==null && nationByTable[cell.owner] ? nationByTable[cell.owner].color : '#2b3440';
+    ctx.fillRect(cell.x*cw, cell.y*ch, cw-0.5, ch-0.5);
+  }
+  ctx.strokeStyle = '#FFC83D'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(startX*cw, startY*ch, 7*cw, 5*ch);
+}
+let drag = null;
+mapCv.addEventListener('pointerdown', e => { drag = { x:e.clientX, y:e.clientY, camX, camY, moved:false }; });
+mapCv.addEventListener('pointermove', e => {
+  if (!drag || !state) return;
+  const box = $('mapBox').getBoundingClientRect();
+  const cellPx = Math.min(box.width/7, box.height/5);
+  const dx = (e.clientX-drag.x)/cellPx, dy = (e.clientY-drag.y)/cellPx;
+  if (Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y) > 8) drag.moved = true;
+  if (drag.moved){
+    camX = Math.max(3, Math.min(state.mapW-4, drag.camX-dx));
+    camY = Math.max(2, Math.min(state.mapH-3, drag.camY-dy));
+  }
+});
+mapCv.addEventListener('pointerup', e => {
+  if (!drag || !state) return;
+  const wasDrag = drag.moved; drag = null;
+  if (wasDrag || state.phase!=='planning') return;
+  const box = $('mapBox').getBoundingClientRect();
+  const cellPx = Math.min(box.width/7, box.height/5);
+  const ox = (box.width-cellPx*7)/2, oy = (box.height-cellPx*5)/2;
+  const vx = Math.floor((e.clientX-box.left-ox)/cellPx), vy = Math.floor((e.clientY-box.top-oy)/cellPx);
+  const gx = Math.round(camX-3)+vx, gy = Math.round(camY-2)+vy;
+  if (gx<0||gy<0||gx>=state.mapW||gy>=state.mapH) return;
+  const cellId = gy*state.mapW+gx;
+  const target = state.targets.find(t=>t.cellId===cellId);
+  if (!target) return;
+  state.you.targetCell = cellId;
+  if (state.you.mission==='diplomacy' && target.ownerTable) state.you.allyTable = target.ownerTable;
+  sendOrder(); render(state);
+});
+(function loop(now){ drawMap(now||0); requestAnimationFrame(loop); })(0);
+
+/* ---------- Render ---------- */
+function render(m){
+  if (m.terrainStr){
+    const T = { p:'plain', f:'forest', r:'river', m:'mountain' };
+    m.cells = m.owners.map((owner,i)=>({ id:i, x:i%m.mapW, y:Math.floor(i/m.mapW),
+      terrain:T[m.terrainStr[i]], owner:owner||null, capitalOf:m.capitals[i]||null }));
+    m.nations = m.nations.map(([table,color,symbol,alive])=>({table,color,symbol,alive:!!alive}));
+  }
+  if (state && !m.cells){ m.cells = state.cells; m.nations = state.nations; m.mapW = state.mapW; m.mapH = state.mapH; }
+  state = m;
+  phaseEndsAt = m.phaseEndsAt - ((m.serverNow||Date.now())-Date.now());
+  const n = m.nation;
+  if (camX===null && m.cells){
+    const cap = m.cells[n.capitalCell];
+    camX = Math.max(3, Math.min(m.mapW-4, cap.x)); camY = Math.max(2, Math.min(m.mapH-3, cap.y));
+  }
+  $('flag').style.background = n.color;
+  $('flagSym').textContent = SYMBOLS[n.symbol] || '★';
+  $('flagNum').textContent = n.table;
+  const hungry = n.food < Math.ceil(n.troops/12);
+  const stats = [
+    ['food', n.food, hungry], ['troops', n.troops, false], ['fort', n.fort, n.fort<10],
+    ['gold', n.gold, false], ['morale', n.morale, n.morale<65], ['territory', n.territory, false],
+  ];
+  $('stats').innerHTML = stats.map(([k,v,d]) =>
+    `<div class="stat ${d?'danger':''}">${STAT_ICONS[k]}<b>${v}</b></div>`).join('');
+  // thanh luc
+  const atk = m.forecast.attackPower;
+  const target = m.targets.find(t=>t.cellId===m.you.targetCell)
+    || m.targets.find(t=>t.cellId===m.forecast.topTargetCell);
+  $('powAtk').textContent = atk;
+  if (target && target.defense !== null && target.defense !== undefined){
+    $('powDef').textContent = target.defense;
+    $('powerDef').classList.remove('fog');
+    const pct = Math.max(12, Math.min(88, atk/(atk+target.defense)*100));
+    $('powerAtk').style.width = pct+'%';
+  } else if (target){
+    const shields = target.strength && target.strength.label==='Rất mạnh' ? 3
+      : target.strength && target.strength.label==='Mạnh' ? 3
+      : target.strength && target.strength.label==='Trung bình' ? 2 : 1;
+    $('powDef').textContent = '🛡'.repeat(shields);
+    $('powerDef').classList.add('fog');
+    $('powerAtk').style.width = (shields===1?62:shields===2?50:38)+'%';
+  } else {
+    $('powDef').textContent = '?';
+    $('powerDef').classList.add('fog');
+    $('powerAtk').style.width = '50%';
+  }
+  // nut nhiem vu
+  const buildRow = (el, list) => {
+    el.innerHTML = list.map(id => {
+      const count = m.missionCounts[id]||0;
+      const dots = Array.from({length:Math.min(count,12)},(_,i)=>
+        `<span class="dot ${m.you.mission===id && i===0 ? 'me':''}"></span>`).join('');
+      return `<button class="mission ${m.you.mission===id?'sel':'dim'}" data-mission="${id}" aria-label="${id}">
+        <div class="art"><img src="assets/mission-${id}.jpg" alt="" draggable="false"></div>
+        <div class="crew">${dots}<b>${count}</b></div></button>`;
+    }).join('');
+  };
+  buildRow($('mrow1'), MISSIONS.slice(0,4));
+  buildRow($('mrow2'), MISSIONS.slice(4));
+  document.querySelectorAll('.mission').forEach(el=>{
+    el.onclick = () => { if (state.phase!=='planning') return; state.you.mission = el.dataset.mission; sendOrder(); render(state); };
+  });
+  $('missions').classList.toggle('locked', m.phase!=='planning');
+  // chien bao 1 dong cho nuoc minh
+  const mine = (m.report||[]).find(r=>r.includes(`Bàn ${n.table} `) || r.includes(`Bàn ${n.table}`));
+  if (m.phase==='report' && mine){
+    $('reportLine').textContent = mine.length>72 ? mine.slice(0,72)+'…' : mine;
+    $('reportLine').style.display = 'block';
+  } else if (!n.alive){
+    $('reportLine').textContent = '💀 Quốc gia đã bị xóa sổ';
+    $('reportLine').style.display = 'block';
+  } else $('reportLine').style.display = 'none';
+}
+setInterval(()=>{
+  if (!phaseEndsAt || !state) return;
+  const sec = Math.max(0, Math.ceil((phaseEndsAt-Date.now())/1000));
+  $('clockNum').textContent = sec;
+  const frac = Math.max(0, Math.min(1, sec/planTotal));
+  $('clockArc').style.strokeDashoffset = String(176*(1-frac));
+  $('clockArc').style.stroke = sec<=10 && state.phase==='planning' ? '#E5363F' : '#FFC83D';
+  $('clock').classList.toggle('low', sec<=10 && state.phase==='planning');
+  $('clock').classList.toggle('pulse', sec<=5 && state.phase==='planning');
+},200);
+
+function connect(){
+  const proto = location.protocol==='https:' ? 'wss:' : 'ws:';
   ws = new WebSocket(`${proto}//${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify({
-    t: 'join', name: $('name').value.trim(), dept: $('dept').value,
-    table: Number($('table').value) || 1,
-    token: localStorage.getItem('dcbt_token') || undefined,
+    t:'join', name:$('name').value.trim(), dept:$('dept').value,
+    table:Number($('table').value)||1,
+    token:localStorage.getItem('dcbt_token')||undefined,
   }));
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
-    if (m.t === 'joined') {
-      myId = m.id;
-      localStorage.setItem('dcbt_token', m.token);
-      $('join').style.display = 'none';
-    }
-    else if (m.t === 'state') render(m);
-    else if (m.t === 'summary') {
-      phaseEndsAt = m.phaseEndsAt - ((m.serverNow || Date.now()) - Date.now());
-      if (state && m.phase !== state.phase) sendMsg({ t: 'ping', ts: Date.now() });
-    }
-    else if (m.t === 'finished') {
-      $('winnerLine').textContent = m.winner
-        ? `🏆 ${m.winner.name} là quốc gia thắng cuộc với ${m.winner.territory} lãnh thổ!` : '';
-      $('winnerList').innerHTML = (m.ranking || []).slice(0, 5).map((n, i) =>
-        `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} <b>${n.name}</b> — ${n.territory} lãnh thổ · ${n.troops} quân ${n.alive ? '' : '💀'}</div>`).join('');
-      if (m.topPlayers && m.topPlayers[0]) {
-        $('mvpLine').textContent = `🎖 Tướng giỏi nhất: ${m.topPlayers[0].name} (${m.topPlayers[0].dept}, Bàn ${m.topPlayers[0].table}) — ${m.topPlayers[0].score} điểm cống hiến.`;
-      }
-      $('finished').style.display = 'flex';
+    if (m.t==='joined'){ myId=m.id; localStorage.setItem('dcbt_token',m.token); $('join').style.display='none'; }
+    else if (m.t==='state') render(m);
+    else if (m.t==='summary'){ phaseEndsAt = m.phaseEndsAt-((m.serverNow||Date.now())-Date.now()); }
+    else if (m.t==='finished'){
+      $('winnerLine').textContent = m.winner ? `${m.winner.name} THẮNG!` : 'KẾT THÚC';
+      $('winnerList').innerHTML = (m.ranking||[]).slice(0,5).map((n,i)=>
+        `<div>${['🥇','🥈','🥉','4.','5.'][i]} <b>${n.name}</b> · 🗺 ${n.territory} · ⚔ ${n.troops}${n.alive?'':' 💀'}</div>`).join('');
+      if (m.topPlayers && m.topPlayers[0])
+        $('mvpLine').textContent = `🎖 ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table} · ⭐ ${m.topPlayers[0].score}`;
+      $('finished').style.display='flex';
     }
   };
-  ws.onclose = () => { if (myId) setTimeout(connect, 1200); };
+  ws.onclose = () => { if (myId) setTimeout(connect,1200); };
 }
 $('joinBtn').onclick = () => {
-  if (!$('name').value.trim()) { $('name').focus(); $('name').placeholder = 'Nhập tên trước đã nhé!'; return; }
-  if (!$('table').value) { $('table').focus(); $('table').placeholder = 'Nhập số bàn của bạn!'; return; }
-  localStorage.setItem('dcbt_name', $('name').value.trim());
-  localStorage.setItem('dcbt_table', $('table').value);
-  localStorage.setItem('dcbt_dept', $('dept').value);
+  if (!$('name').value.trim()){ $('name').focus(); $('name').placeholder='Tên của bạn!'; return; }
+  if (!$('table').value){ $('table').focus(); $('table').placeholder='Số bàn!'; return; }
+  localStorage.setItem('dcbt_name',$('name').value.trim());
+  localStorage.setItem('dcbt_table',$('table').value);
+  localStorage.setItem('dcbt_dept',$('dept').value);
   connect();
 };
 if (localStorage.getItem('dcbt_token') && localStorage.getItem('dcbt_name')) connect();

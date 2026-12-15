@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Đại Chiến Bàn Tiệc — Bản đồ chiến tranh</title>
 <style>
-  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 35% -10%,#451a03,#1c0f14 58%,#0b0608);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1200px 700px at 35% -10%,#241a33,#0C0A12 58%,#07060B);color:#F6EFDD;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
   #wrap{display:grid;grid-template-columns:1fr 340px;gap:18px;height:100dvh;padding:18px}
   main{display:flex;flex-direction:column;min-width:0;min-height:0}
   aside{min-height:0;overflow:hidden}
-  h1{margin:0;font-size:35px} h1 span{background:linear-gradient(90deg,#f87171,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{margin:0;font-size:35px} h1 span{background:linear-gradient(90deg,#FF5A4F,#FFC83D);-webkit-background-clip:text;background-clip:text;color:transparent}
   #sub{opacity:.88;font-size:16px;margin:3px 0 9px}
-  #banner{text-align:center;font-size:25px;font-weight:900;background:linear-gradient(90deg,rgba(220,38,38,.35),rgba(245,158,11,.28));border:2px solid rgba(251,191,36,.55);border-radius:17px;padding:10px 14px;min-height:58px;display:flex;align-items:center;justify-content:center}
-  #mapBox{flex:1;min-height:0;position:relative;margin-top:11px;background:rgba(8,10,8,.6);border:1px solid rgba(251,191,36,.32);border-radius:20px;overflow:hidden}
+  #banner{text-align:center;font-size:25px;font-weight:900;background:linear-gradient(90deg,rgba(200,32,47,.32),rgba(217,154,30,.26));border:2px solid rgba(255,200,61,.55);border-radius:17px;padding:10px 14px;min-height:58px;display:flex;align-items:center;justify-content:center}
+  #mapBox{flex:1;min-height:0;position:relative;margin-top:11px;background:rgba(7,6,11,.72);border:1px solid rgba(255,200,61,.32);border-radius:20px;overflow:hidden}
   canvas{position:absolute;inset:0;width:100%;height:100%}
-  .panel{background:rgba(32,16,12,.78);border:1px solid rgba(251,191,36,.32);border-radius:18px;padding:11px 16px;margin-bottom:10px}
+  .panel{background:rgba(21,18,31,.85);border:1px solid rgba(255,200,61,.3);border-radius:18px;padding:11px 16px;margin-bottom:10px}
   .panel h2{margin:0 0 7px;font-size:15.5px;letter-spacing:.05em}
   .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;align-items:center}
   .row:last-child{border-bottom:0}.row b{font-size:17px}
@@ -45,8 +45,35 @@
 const $ = id => document.getElementById(id);
 $('joinUrl').textContent = location.origin + '/';
 let mapData = null, battles = [], phaseEndsAt = 0, phase = 'lobby', round = 1, maxRounds = 10;
-const TERRAIN_COLOR = { plain: '#2f4423', forest: '#173d24', river: '#17445e', mountain: '#4b4038' };
+const TERRAIN_COLOR = { plain: '#33512b', forest: '#1d4028', river: '#1d4258', mountain: '#453d36' };
 const TERRAIN_ICON = { plain: '🌾', forest: '🌲', river: '🌊', mountain: '⛰' };
+const groundImg = new Image(); groundImg.src = 'assets/ground.jpg';
+const castleImg = new Image(); castleImg.src = 'assets/castle.png';
+function hashCell(x,y){ let h=(x*374761393)^(y*668265263); h=(h^(h>>13))*1274126177; return ((h^(h>>16))>>>0)/4294967295; }
+function drawTree(ctx,x,y,r){
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.25,y+r*.75,r*.85,r*.32,0,0,7); ctx.fill();
+  ctx.fillStyle='#5b3c20'; ctx.fillRect(x-r*.09,y+r*.25,r*.18,r*.5);
+  for(const [dx,dy,rr,c] of [[0,-.25,.62,'#1e5c2e'],[-.35,.05,.45,'#276b36'],[.35,.05,.45,'#2f7d3e'],[0,.18,.5,'#35914a']]){
+    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x+dx*r,y+dy*r,rr*r,0,7); ctx.fill();
+  }
+  ctx.fillStyle='rgba(255,240,180,.35)'; ctx.beginPath(); ctx.arc(x-r*.2,y-r*.45,r*.22,0,7); ctx.fill();
+}
+function drawMountain(ctx,x,y,r){
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+r*.2,y+r*.7,r*.95,r*.3,0,0,7); ctx.fill();
+  ctx.fillStyle='#6b6259'; ctx.beginPath(); ctx.moveTo(x-r*.85,y+r*.7); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#8a7f73'; ctx.beginPath(); ctx.moveTo(x,y-r*.85); ctx.lineTo(x+r*.85,y+r*.7); ctx.lineTo(x+r*.1,y+r*.7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(x-r*.28,y-r*.38); ctx.lineTo(x,y-r*.85); ctx.lineTo(x+r*.28,y-r*.38); ctx.lineTo(x+r*.1,y-r*.5); ctx.lineTo(x,y-r*.34); ctx.lineTo(x-r*.12,y-r*.52); ctx.closePath(); ctx.fill();
+}
+function drawSoldier(ctx,x,y,r,color,bob){
+  const yy=y+Math.sin(bob)*r*.12;
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,yy+r*.85,r*.62,r*.22,0,0,7); ctx.fill();
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,yy+r*.28,r*.52,0,7); ctx.fill();
+  ctx.fillStyle='#e8b98a'; ctx.beginPath(); ctx.arc(x,yy-r*.32,r*.38,0,7); ctx.fill();
+  ctx.fillStyle='#9aa7b8'; ctx.beginPath(); ctx.arc(x,yy-r*.42,r*.42,Math.PI,0); ctx.fill();
+  ctx.fillRect(x-r*.42,yy-r*.46,r*.84,r*.14);
+  ctx.strokeStyle='#d7dee8'; ctx.lineWidth=Math.max(1.2,r*.16); ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x+r*.5,yy+r*.1); ctx.lineTo(x+r*.85,yy-r*.55); ctx.stroke();
+}
 
 const cv = $('cv'), ctx = cv.getContext('2d');
 function resize() {
@@ -59,50 +86,102 @@ addEventListener('resize', resize); resize();
 function draw(now) {
   const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
+  if (groundImg.complete && groundImg.naturalWidth){
+    const sc = Math.max(W/groundImg.naturalWidth, H/groundImg.naturalHeight);
+    ctx.drawImage(groundImg,(W-groundImg.naturalWidth*sc)/2,(H-groundImg.naturalHeight*sc)/2,groundImg.naturalWidth*sc,groundImg.naturalHeight*sc);
+    ctx.fillStyle='rgba(20,14,8,.18)'; ctx.fillRect(0,0,W,H);
+  }
   if (mapData) {
     const { mapW, mapH, cells, nations } = mapData;
     const cw = W / mapW, ch = H / mapH;
+    const cellPx = Math.min(cw, ch);
     const nationByTable = Object.fromEntries(nations.map(n => [n.table, n]));
+    const castles = [];
     for (const cell of cells) {
       const x = cell.x * cw, y = cell.y * ch;
-      ctx.fillStyle = TERRAIN_COLOR[cell.terrain];
-      ctx.fillRect(x, y, cw, ch);
+      const tint = {plain:'rgba(120,160,60,.16)',forest:'rgba(20,80,40,.30)',river:'rgba(30,110,180,.42)',mountain:'rgba(90,80,70,.26)'}[cell.terrain];
+      ctx.fillStyle = tint; ctx.fillRect(x, y, cw, ch);
       if (cell.owner !== null && nationByTable[cell.owner]) {
-        ctx.globalAlpha = cell.capitalOf ? 0.92 : 0.62;
+        ctx.globalAlpha = cell.capitalOf ? 0.30 : 0.40;
         ctx.fillStyle = nationByTable[cell.owner].color;
-        ctx.fillRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
+        ctx.fillRect(x, y, cw, ch);
         ctx.globalAlpha = 1;
+        ctx.strokeStyle = nationByTable[cell.owner].color; ctx.lineWidth = 2;
+        ctx.strokeRect(x+1, y+1, cw-2, ch-2);
+      } else {
+        ctx.strokeStyle = 'rgba(60,45,25,.30)'; ctx.lineWidth = 1;
+        ctx.strokeRect(x+.5, y+.5, cw-1, ch-1);
       }
-      ctx.strokeStyle = 'rgba(0,0,0,.35)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1);
-      if (cell.capitalOf) {
-        ctx.font = `${Math.min(cw, ch) * 0.52}px system-ui`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('👑', x + cw / 2, y + ch / 2 - ch * 0.1);
-        ctx.font = `900 ${Math.max(10, Math.min(cw, ch) * 0.34)}px system-ui`;
-        ctx.fillStyle = '#fff';
-        ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 3;
-        const label = String(cell.capitalOf);
-        ctx.strokeText(label, x + cw / 2, y + ch * 0.82);
-        ctx.fillText(label, x + cw / 2, y + ch * 0.82);
+      const rnd = hashCell(cell.x, cell.y);
+      if (cell.terrain==='forest'){
+        drawTree(ctx,x+cw*.32,y+ch*.42,cellPx*.34);
+        drawTree(ctx,x+cw*.68,y+ch*.62,cellPx*.28);
+        if (rnd>.5) drawTree(ctx,x+cw*.55,y+ch*.3,cellPx*.22);
+      } else if (cell.terrain==='mountain'){
+        drawMountain(ctx,x+cw/2,y+ch/2,cellPx*.46);
+      } else if (cell.terrain==='river'){
+        ctx.strokeStyle='rgba(160,220,255,.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+        for(let i=0;i<3;i++){
+          const yy=y+ch*(.3+i*.22), off=Math.sin(now/500+i+cell.x)*cw*.05;
+          ctx.beginPath(); ctx.moveTo(x+cw*.18+off,yy);
+          ctx.quadraticCurveTo(x+cw*.5,yy-ch*.09,x+cw*.82+off,yy); ctx.stroke();
+        }
+      } else if (rnd>.74){
+        drawTree(ctx,x+cw*.72,y+ch*.68,cellPx*.2);
+      }
+      if (cell.capitalOf) castles.push({cell,x,y});
+      else if (cell.owner !== null && nationByTable[cell.owner]){
+        const col = nationByTable[cell.owner].color;
+        ctx.strokeStyle='#4a3220'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(x+cw*.5,y+ch*.74); ctx.lineTo(x+cw*.5,y+ch*.3); ctx.stroke();
+        ctx.fillStyle=col; ctx.beginPath();
+        ctx.moveTo(x+cw*.5,y+ch*.3); ctx.lineTo(x+cw*.8,y+ch*.4); ctx.lineTo(x+cw*.5,y+ch*.52);
+        ctx.closePath(); ctx.fill();
+        drawSoldier(ctx,x+cw*.3,y+ch*.7,cellPx*.16,col,now/160+cell.x*2+cell.y);
       }
     }
-    // Mui ten giao tranh vong vua roi
+    for (const {cell,x,y} of castles){
+      const nation = nationByTable[cell.capitalOf];
+      const w2 = cw*1.6, h2 = w2*0.75;
+      if (castleImg.complete && castleImg.naturalWidth){
+        ctx.drawImage(castleImg, x+cw/2-w2/2, y+ch*0.95-h2, w2, h2);
+      }
+      ctx.fillStyle = nation ? nation.color : '#888';
+      ctx.beginPath(); ctx.arc(x+cw*.84,y+ch*.2,cellPx*.22,0,7); ctx.fill();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+      ctx.font=`700 ${cellPx*.27}px Oswald, system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle='#fff'; ctx.fillText(String(cell.capitalOf),x+cw*.84,y+ch*.21);
+      if (nation) for(let i=0;i<4;i++){
+        drawSoldier(ctx, x+cw*(.14+i*.24), y+ch*.92, cellPx*.13, nation.color, now/150+i*1.7+cell.id);
+      }
+    }
     for (const b of battles) {
       const from = cells[b.fromCell], to = cells[b.toCell];
       if (!from || !to) continue;
       const x1 = (from.x + 0.5) * cw, y1 = (from.y + 0.5) * ch;
       const x2 = (to.x + 0.5) * cw, y2 = (to.y + 0.5) * ch;
-      const pulse = 0.65 + Math.sin(now / 220) * 0.35;
-      ctx.strokeStyle = b.success ? `rgba(248,113,113,${pulse})` : `rgba(125,211,252,${pulse})`;
-      ctx.lineWidth = Math.max(2.5, cw * 0.09);
-      ctx.setLineDash([9, 7]); ctx.lineDashOffset = -now / 28;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font = `${Math.min(cw, ch) * 0.62}px system-ui`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(b.success ? '💥' : '🛡', x2, y2);
+      const atkNation = nationByTable[b.fromTable];
+      const grad = ctx.createLinearGradient(x1,y1,x2,y2);
+      grad.addColorStop(0,'rgba(255,200,61,.20)');
+      grad.addColorStop(1, b.success ? 'rgba(255,70,55,.95)' : 'rgba(125,211,252,.9)');
+      ctx.strokeStyle = grad; ctx.lineWidth = cellPx*.17; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      const ang = Math.atan2(y2-y1,x2-x1);
+      ctx.fillStyle = b.success ? 'rgba(255,70,55,.95)' : 'rgba(125,211,252,.95)';
+      ctx.beginPath();
+      ctx.moveTo(x2+Math.cos(ang)*cellPx*.32,y2+Math.sin(ang)*cellPx*.32);
+      ctx.lineTo(x2+Math.cos(ang+2.5)*cellPx*.32,y2+Math.sin(ang+2.5)*cellPx*.32);
+      ctx.lineTo(x2+Math.cos(ang-2.5)*cellPx*.32,y2+Math.sin(ang-2.5)*cellPx*.32);
+      ctx.closePath(); ctx.fill();
+      if (atkNation) for(let i=0;i<7;i++){
+        const t=((now/1500)+i/7)%1;
+        drawSoldier(ctx,x1+(x2-x1)*t,y1+(y2-y1)*t,cellPx*.15,atkNation.color,now/110+i*2);
+      }
+      ctx.font = `${cellPx*0.66}px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle';
+      const boom = 1 + Math.sin(now/160)*0.14;
+      ctx.save(); ctx.translate(x2,y2); ctx.scale(boom,boom);
+      ctx.fillText(b.success ? '💥' : '🛡', 0, 0);
+      ctx.restore();
     }
   }
   requestAnimationFrame(draw);
