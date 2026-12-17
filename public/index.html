@@ -224,14 +224,15 @@ function connect() {
     } else if (m.t === 'state') {
       const first = !state;
       state = m;
+      if (m.phase === 'playing') $('finished').style.display = 'none';
       renderHud(); renderRoles();
       if (first) centerOnCapital();
     } else if (m.t === 'finished') {
       $('winnerLine').textContent = m.winner ? 'BÀN ' + m.winner.table + ' THẮNG!' : 'KẾT THÚC';
       $('winnerList').innerHTML = (m.ranking || []).slice(0, 5).map((n, i) =>
         `<div>${i + 1}. <b>Bàn ${n.table}</b> · ${n.towers} tháp · ${n.troops} quân</div>`).join('');
-      if (m.topPlayers && m.topPlayers[0])
-        $('mvpLine').textContent = `Tướng giỏi nhất: ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table}`;
+      $('mvpLine').textContent = (m.topPlayers && m.topPlayers[0])
+        ? `Tướng giỏi nhất: ${m.topPlayers[0].name} · Bàn ${m.topPlayers[0].table}` : '';
       $('finished').style.display = 'flex';
     }
   };

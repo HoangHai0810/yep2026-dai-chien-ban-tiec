@@ -227,7 +227,7 @@ function resetMatch() {
   nations.clear();
   armies = []; events = []; winner = null;
   for (let t = 1; t <= DEMO_TABLES; t++) { const n = ensureNation(t); n.bot = true; }
-  for (const pl of players.values()) if (pl.table) ensureNation(pl.table);
+  for (const pl of players.values()) { pl.score = 0; if (pl.table) ensureNation(pl.table); }
   phase = 'playing';
   matchEndsAt = Date.now() + MATCH_SEC * 1000 / GAME_SPEED;
 }

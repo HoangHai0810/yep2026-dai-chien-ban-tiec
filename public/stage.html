@@ -50,6 +50,7 @@ ws.onmessage = ev => {
   if (m.t === 'map') map = m;
   else if (m.t === 'state') {
     state = m;
+    if (m.phase === 'playing') $('banner').style.display = 'none';
     $('alive').textContent = m.aliveCount;
     const top = m.ranking && m.ranking[0];
     $('leader').textContent = top ? 'B' + top.table : '–';
